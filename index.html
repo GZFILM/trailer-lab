@@ -52,7 +52,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:14px;l
 *{box-sizing:border-box}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#app{height:100%;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;overflow:hidden}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 /* top bar */
@@ -204,6 +204,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .tcbig span{color:var(--faint)}
 .tcbig{white-space:nowrap;min-width:0}
 @media(max-width:480px){.tcbig{font-size:13.5px}#fsBtn .lbl{display:none}#fsBtn{padding:0 10px}}
+@media(max-width:400px){.transport{gap:6px}.tcbig{font-size:11.8px;letter-spacing:0}}
 .tl{direction:ltr;position:relative;padding:8px 0 10px;user-select:none;touch-action:none;cursor:pointer}
 .ruler{position:relative;height:18px;margin-inline-start:30px;border-bottom:1px solid var(--line)}
 .ruler span{position:absolute;bottom:2px;font-family:var(--mono);font-size:9px;color:var(--faint);transform:translateX(-50%);direction:ltr}
@@ -315,7 +316,15 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .card2{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:18px;width:min(460px,100%);display:flex;flex-direction:column;gap:12px}
 .pbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .pbar i{display:block;height:100%;width:0;background:var(--accent)}
+.result{max-height:100%;overflow:auto}
 .result video{width:100%;aspect-ratio:16/9;max-width:100%;background:#000;border-radius:6px;display:block}
+.donebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.donebtns .btn{height:52px;font-size:16px}
+#doneMsg:empty{display:none}
+@media(orientation:landscape) and (max-height:560px){.result{padding:12px;gap:8px}.result video{height:calc(100vh - 190px);min-height:110px;width:auto;margin-inline:auto}}
+.lastx{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:1px solid var(--accent);border-radius:8px;background:var(--raise);color:var(--fg);text-align:start;cursor:pointer}
+.lastx img{width:84px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#000;flex:none}
+.lastx span{flex:1;min-width:0}.lastx b,.lastx small{display:block}.lastx small{color:var(--dim);font-size:12px}
+.lastx em{font-style:normal;font-weight:700;color:var(--accent);padding-inline:6px}
 
 /* shot-type diagrams: storyboard thumbs and camera framing guide */
 .sa{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -492,22 +501,18 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
         </div>
         <div class="side">
           <div class="panel">
-            <div class="phead"><span class="eyebrow">מוזיקה</span><span class="chip">A1</span></div>
-            <div class="mus" id="mus"></div>
-          </div>
-          <div class="panel">
-            <div class="phead"><span class="eyebrow">ייצוא</span><span class="chip" id="fmtChip">MP4</span></div>
-            <dl class="spec">
-              <dt>רזולוציה</dt><dd>1280 × 720</dd>
-              <dt>קצב פריימים</dt><dd>30 fps</dd>
-              <dt>יחס תמונה</dt><dd>2.39:1 letterbox</dd>
-              <dt>אורך</dt><dd id="specDur"></dd>
-            </dl>
-            <div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:10px">
+            <div class="phead"><span class="eyebrow">ייצוא לקובץ</span><span class="chip" id="fmtChip">MP4</span></div>
+            <div style="padding:12px;display:flex;flex-direction:column;gap:10px">
+              <button class="lastx" id="lastExp" hidden><img id="lastImg" alt=""><span><b>הקובץ מוכן</b><small id="lastInfo" dir="ltr" style="text-align:right"></small></span><em>פתיחה</em></button>
+              <div class="seg" id="qSeg" style="grid-template-columns:1fr 1fr"><button data-q="sd">קל · <bdi dir="ltr">960×540</bdi></button><button data-q="hd"><bdi dir="ltr">HD · 1280×720</bdi></button></div>
               <div class="warn" id="missWarn" hidden></div>
               <button class="btn pri" id="exportBtn">ייצוא טריילר</button>
-              <p class="note" style="margin:0">הייצוא קורה בזמן אמת: טריילר של דקה לוקח כדקה. השאר את המסך דלוק עד הסוף.</p>
+              <p class="note" style="margin:0">הייצוא קורה בזמן אמת: <span id="specDur" class="mono"></span> דקות. השאירו את המסך דלוק עד הסוף.</p>
             </div>
+          </div>
+          <div class="panel">
+            <div class="phead"><span class="eyebrow">מוזיקה</span><span class="chip">A1</span></div>
+            <div class="mus" id="mus"></div>
           </div>
         </div>
       </div>
@@ -599,13 +604,11 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 
 <div class="busy" id="done" hidden>
   <div class="card2 result">
-    <span class="eyebrow">הטריילר מוכן</span>
-    <video id="doneVideo" controls playsinline></video>
-    <div class="row" style="justify-content:space-between"><span class="note" id="doneInfo"></span></div>
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:17px">הטריילר מוכן</b><button class="btn sm ghost" id="doneClose">סגור</button></div>
+    <div class="donebtns"><button class="btn pri" id="shareBtn">שיתוף</button><button class="btn" id="saveBtn">שמירה בטלפון</button></div>
     <span class="note" id="doneMsg"></span>
-    <div class="row"><button class="btn pri grow" id="saveBtn">שמירה בטלפון…</button><button class="btn grow" id="shareBtn">שיתוף</button></div>
-    <span class="note" style="font-size:12px">לא נפתח כלום? אפשר תמיד ללחוץ על <b>⋮</b> בפינת הנגן למעלה ולבחור <b>הורדה</b>.</span>
-    <button class="btn ghost" id="doneClose">סגור</button>
+    <video id="doneVideo" controls playsinline preload="metadata"></video>
+    <span class="note" id="doneInfo" dir="ltr" style="text-align:right"></span>
   </div>
 </div>
 
@@ -960,6 +963,7 @@ const FIELD_LABEL={logo:"חברת הפקה",filmby:"סרטם של",t1:"כותר�
 /* ============ UTIL ============ */
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const mmss=s=>{s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const tc=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=Math.floor(s%60),f=Math.floor((s%1)*30);return [m,x,f].map(n=>String(n).padStart(2,"0")).join(":")};
 const sec=s=>s.toFixed(1)+"s";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -967,7 +971,7 @@ const fontsReady=(async()=>{try{await Promise.race([Promise.all(['400 40px "Secu
 function meta(v){return new Promise(res=>{if(v.readyState>=2)return res();const done=()=>{v.removeEventListener("loadeddata",done);res()};v.addEventListener("loadeddata",done);setTimeout(done,5000)})}
 function seek(v,t){return new Promise(res=>{t=Math.max(0,t);if(Math.abs(v.currentTime-t)<.015&&v.readyState>=2)return res();let ok=false;const done=()=>{if(ok)return;ok=true;v.removeEventListener("seeked",done);res()};v.addEventListener("seeked",done);try{v.currentTime=t}catch(e){done()}setTimeout(done,2000)})}
 async function realDuration(v){if(isFinite(v.duration)&&v.duration>0)return v.duration;return new Promise(res=>{const f=()=>{if(isFinite(v.duration)){v.removeEventListener("durationchange",f);v.currentTime=0;res(v.duration)}};v.addEventListener("durationchange",f);v.currentTime=1e7;setTimeout(()=>res(isFinite(v.duration)?v.duration:5),3000)})}
-function pickMime(av){const L=av?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];if(!window.MediaRecorder)return null;return L.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||""}
+function pickMime(av){const L=av?["video/mp4;codecs=avc1.42E01F,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];if(!window.MediaRecorder)return null;return L.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||""}
 
 /* ============ STORAGE ============ */
 const LS="trailerlab.project.v1";
@@ -985,7 +989,7 @@ async function storeProject(group,owner){P.group=group;if(owner)P.owner=owner;P.
   try{await IDB.put("proj:"+P.pid,JSON.parse(JSON.stringify(P)))}catch(e){}
   const l=projList().filter(x=>x.pid!==P.pid);const th=(P.shots.find(x=>x.has&&x.thumb)||{}).thumb||null;
   l.unshift({pid:P.pid,group,owner:P.owner||null,title:P.titles.title,genre:P.genre,savedAt:P.savedAt,done:P.shots.filter(x=>x.has).length,total:P.shots.length,thumb:th});saveProjList(l)}
-async function deleteProjectFiles(pr){if(!pr)return;for(const sh of pr.shots||[])await delClip(sh.id);for(const k in (pr.vo||{}))await delClip("vo:"+pr.pid+":"+k);if(pr.projTrack&&!inAlbum(pr.projTrack))await delClip("track:"+pr.projTrack)}
+async function deleteProjectFiles(pr){if(!pr)return;await dropExport(pr.pid);for(const sh of pr.shots||[])await delClip(sh.id);for(const k in (pr.vo||{}))await delClip("vo:"+pr.pid+":"+k);if(pr.projTrack&&!inAlbum(pr.projTrack))await delClip("track:"+pr.projTrack)}
 /* leave the current project: files stay only if the project is saved */
 async function leaveProject(){Player.stop();if(P&&!isSaved(P.pid))await deleteProjectFiles(P);P=null;Player.vids.clear();musicBuf=null;try{localStorage.removeItem(LS)}catch(e){}}
 function loadP(){try{const j=JSON.parse(localStorage.getItem(LS)||"null");if(j&&GENRES[j.genre]&&Array.isArray(j.shots))return j}catch(e){}return null}
@@ -1460,6 +1464,53 @@ async function trackBuf(id){if(bufs.has(id))return bufs.get(id);const b=await ge
 async function builtinBuf(file){const k="lib:"+file;if(bufs.has(k))return bufs.get(k);try{const r=await fetch(file);if(!r.ok)return null;const buf=await audioCtx().decodeAudioData(await r.arrayBuffer());bufs.set(k,buf);return buf}catch(e){return null}}
 async function loadMusicBuf(){await libReady;const id=curTrack(),f=curBuiltin();musicBuf=id?await trackBuf(id):f?await builtinBuf(f):null;return musicBuf}
 
+/* ============ MP4 ============
+   MediaRecorder writes a fragmented MP4: the index is scattered through the file and the length in the header is wrong
+   (a 51s trailer says 1s), so WhatsApp and galleries show 0:01, no thumbnail, and open slowly.
+   tidyMp4 rebuilds it as a regular MP4: same picture and sound, index first, true length, cover image inside. */
+async function tidyMp4(blob,cover){
+  const ab=await blob.arrayBuffer(),dv=new DataView(ab),u8=new Uint8Array(ab),U=a=>dv.getUint32(a),U64=a=>U(a)*4294967296+U(a+4);
+  const kids=(a,e)=>{const o=[];while(a+8<=e){let n=U(a),h=8;if(n===1){n=U64(a+8);h=16}else if(n===0)n=e-a;if(n<h||a+n>e)break;o.push({t:String.fromCharCode(...u8.subarray(a+4,a+8)),a,h:a+h,e:a+n});a+=n}return o};
+  const sub=(b,...p)=>{for(const t of p){if(!b)return null;b=kids(b.h,b.e).find(x=>x.t===t)}return b||null};
+  const top=kids(0,u8.length),moov=top.find(b=>b.t==="moov"),moofs=top.filter(b=>b.t==="moof");if(!moov||!moofs.length)return null;
+  const tr=kids(moov.h,moov.e).filter(b=>b.t==="trak").map(b=>{const tk=sub(b,"tkhd"),md=sub(b,"mdia","mdhd"),mi=sub(b,"mdia","minf"),hd=sub(b,"mdia","hdlr"),sd=sub(mi,"stbl","stsd");
+    return{id:U(tk.h+(u8[tk.h]?20:12)),ts:U(md.h+(u8[md.h]?20:12)),lang:u8.slice(md.e-4,md.e),tail:u8.slice(tk.e-60,tk.e),hdlr:u8.slice(hd.a,hd.e),video:String.fromCharCode(...u8.subarray(hd.h+8,hd.h+12))==="vide",
+      mh:kids(mi.h,mi.e).filter(x=>x.t!=="stbl").map(x=>u8.slice(x.a,x.e)),stsd:u8.slice(sd.a,sd.e),def:[0,0,0],s:[],c:[],end:0}});
+  const mvex=sub(moov,"mvex");if(mvex)kids(mvex.h,mvex.e).filter(b=>b.t==="trex").forEach(b=>{const t=tr.find(x=>x.id===U(b.h+4));if(t)t.def=[U(b.h+12),U(b.h+16),U(b.h+20)]});
+  for(const m of moofs)for(const f of kids(m.h,m.e).filter(b=>b.t==="traf")){
+    const K=kids(f.h,f.e),th=K.find(b=>b.t==="tfhd"),td=K.find(b=>b.t==="tfdt"),fl=U(th.h)&0xffffff,t=tr.find(x=>x.id===U(th.h+4));if(!t)continue;
+    let p=th.h+8,base=m.a,[dD,dS,dF]=t.def;if(fl&1){base=U64(p);p+=8}if(fl&2)p+=4;if(fl&8){dD=U(p);p+=4}if(fl&16){dS=U(p);p+=4}if(fl&32)dF=U(p);
+    let dts=td?(u8[td.h]?U64(td.h+4):U(td.h+4)):t.end,pos=base;
+    for(const r of K.filter(b=>b.t==="trun")){const rf=U(r.h)&0xffffff,n=U(r.h+4);let q=r.h+8,first=null;if(rf&1){pos=base+dv.getInt32(q);q+=4}if(rf&4){first=U(q);q+=4}
+      const c={off:pos,n:0,size:0};
+      for(let i=0;i<n;i++){let d=dD,z=dS,g=i===0&&first!==null?first:dF,ct=0;if(rf&0x100){d=U(q);q+=4}if(rf&0x200){z=U(q);q+=4}if(rf&0x400){g=U(q);q+=4}if(rf&0x800){ct=dv.getInt32(q);q+=4}
+        if(pos+z>u8.length)break;t.s.push({d,z,ct,dts,key:!(g&0x10000)});dts+=d;pos+=z;c.n++;c.size+=z}
+      if(c.n)t.c.push(c)}
+    t.end=dts}
+  const T=tr.filter(t=>t.s.length);if(!T.some(t=>t.video))return null;
+  const t0=Math.min(...T.map(t=>t.s[0].dts/t.ts));let dur=0;
+  for(const t of T){const S=t.s;t.lead=0;if(t.video)S[0].dts=Math.round(t0*t.ts);else t.lead=S[0].dts/t.ts-t0;
+    for(let i=0;i<S.length-1;i++)S[i].d=Math.max(0,S[i+1].dts-S[i].dts);t.len=S.reduce((a,x)=>a+x.d,0);
+    if(!t.video&&Math.abs(S.length*1024-t.len)<t.ts*.05){S.forEach(x=>x.d=1024);t.len=S.length*1024} /* AAC frames are 1024 samples; the recorder stamps them with jitter */
+    t.sec=t.len/t.ts+t.lead;dur=Math.max(dur,t.sec)}
+  const be=(...n)=>{const b=new Uint8Array(n.length*4),d=new DataView(b.buffer);n.forEach((x,i)=>d.setUint32(i*4,x>>>0));return b},asc=x=>Uint8Array.from(x,c=>c.charCodeAt(0));
+  const box=(t,...p)=>{const n=p.reduce((a,x)=>a+x.length,8),b=new Uint8Array(n);b.set(be(n));b.set(asc(t),4);let o=8;for(const x of p){b.set(x,o);o+=x.length}return b};
+  const runs=(S,k)=>{const r=[];for(const x of S){const l=r.length;if(l&&r[l-1]===x[k])r[l-2]++;else r.push(1,x[k])}return be(0,r.length/2,...r)};
+  const now=Math.floor(Date.now()/1000)+2082844800,ms=x=>Math.round(x*1000),matrix=[65536,0,0,0,65536,0,0,0,1073741824];
+  const chunks=T.flatMap(t=>t.c).sort((a,b)=>a.off-b.off);
+  const art=cover?box("udta",box("meta",be(0),box("hdlr",be(0,0),asc("mdirappl"),be(0,0),new Uint8Array(1)),box("ilst",box("covr",box("data",be(13,0),cover))))):new Uint8Array(0);
+  const build=start=>{let o=start;for(const c of chunks){c.to=o;o+=c.size}
+    return box("moov",box("mvhd",be(0,now,now,1000,ms(dur),65536,0x01000000,0,0,...matrix,0,0,0,0,0,0,Math.max(...T.map(t=>t.id))+1)),
+      ...T.map(t=>{const sc=[];t.c.forEach((c,i)=>{if(!i||t.c[i-1].n!==c.n)sc.push(i+1,c.n,1)});const keys=t.s.flatMap((x,i)=>x.key?[i+1]:[]);
+        return box("trak",box("tkhd",be(3,now,now,t.id,0,ms(t.sec)),t.tail),
+          ...(t.lead>.001?[box("edts",box("elst",be(0,2,ms(t.lead),0xffffffff,65536,ms(t.len/t.ts),0,65536)))]:[]),
+          box("mdia",box("mdhd",be(0,now,now,t.ts,t.len),t.lang),t.hdlr,box("minf",...t.mh,box("stbl",t.stsd,box("stts",runs(t.s,"d")),
+            ...(t.s.some(x=>x.ct)?[box("ctts",runs(t.s,"ct"))]:[]),...(t.video&&keys.length<t.s.length?[box("stss",be(0,keys.length,...keys))]:[]),
+            box("stsc",be(0,sc.length/3,...sc)),box("stsz",be(0,0,t.s.length),be(...t.s.map(x=>x.z))),box("stco",be(0,t.c.length,...t.c.map(c=>c.to)))))))}),art)};
+  const ftyp=box("ftyp",asc("isom"),be(512),asc("isomiso2avc1mp41")),size=chunks.reduce((a,c)=>a+c.size,0),head=ftyp.length+build(0).length+8;
+  const codec=t=>String.fromCharCode(...t.stsd.subarray(20,24));
+  return{blob:new Blob([ftyp,build(head),be(size+8),asc("mdat"),...chunks.map(c=>u8.subarray(c.off,c.off+c.size))],{type:"video/mp4"}),dur,phone:T.every(t=>t.video?/^avc/.test(codec(t)):codec(t)==="mp4a")}}
+
 /* ============ PLAYER ============ */
 const Player={cv:null,ctx:null,vids:new Map(),run:null,
   init(cv){this.cv=cv;this.ctx=cv.getContext("2d")},
@@ -1476,8 +1527,8 @@ const Player={cv:null,ctx:null,vids:new Map(),run:null,
     if(from>=T-.1||from<0)from=0;
     {const s0=S[this.segAt(S,from)];if(s0.shot&&s0.shot.has){const v0=this.vids.get(s0.shot.id);if(v0)await seek(v0,(s0.shot.start||0)+(from-s0.t0))}}
     const master=ac.createGain();master.connect(ac.destination);master.gain.setValueAtTime(0,ac.currentTime);master.gain.linearRampToValueAtTime(1,ac.currentTime+.32);
-    let rec=null,chunks=[],mime="";
-    if(record){const dest=ac.createMediaStreamDestination();master.connect(dest);const vs=this.cv.captureStream(30);const ms=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);mime=pickMime(true);rec=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:6e6,audioBitsPerSecond:160000}:{});rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)}}
+    let rec=null,chunks=[],mime="",xc=null,xx=null;const put=src=>{if(xx)xx.drawImage(src||this.cv,0,0,xc.width,xc.height)};
+    if(record){const dest=ac.createMediaStreamDestination();master.connect(dest);xc=document.createElement("canvas");xc.width=record.w;xc.height=record.h;xx=xc.getContext("2d",{alpha:false});put(record.cover);const vs=xc.captureStream(30);const ms=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);mime=pickMime(true);rec=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:record.bps,audioBitsPerSecond:160000,videoKeyFrameIntervalDuration:2000}:{});rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)}}
     const t0=ac.currentTime+.3-from;const ssrc=ac.createBufferSource();ssrc.buffer=SB;ssrc.connect(master);ssrc.start(t0+from,from);
     if(rec)rec.start(1000);
     let cur=-1,curV=null,stopped=false,id=0;
@@ -1486,11 +1537,11 @@ const Player={cv:null,ctx:null,vids:new Map(),run:null,
         if(rec){rec.onstop=()=>res({done,blob:done?new Blob(chunks,{type:(rec.mimeType||mime||"video/webm").split(";")[0]}):null});setTimeout(()=>{if(rec.state!=="inactive")rec.stop()},done?250:0)}else res({done})};
       this.run={stop:()=>end(false)};
       const loop=()=>{if(stopped)return;const t=ac.currentTime-t0;
-        if(t>=T){const L=S[S.length-1];drawSeg(ctx,L,L.d-.001,null);onTime&&onTime(T,T);end(true);return}
-        if(t<from){if(from<=0){ctx.fillStyle="#000";ctx.fillRect(0,0,W,H)}id=requestAnimationFrame(loop);return}
+        if(t>=T){const L=S[S.length-1];drawSeg(ctx,L,L.d-.001,null);put();onTime&&onTime(T,T);end(true);return}
+        if(t<from){if(from<=0){ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);put(record&&t<-.15?record.cover:null)}id=requestAnimationFrame(loop);return}
         const i=this.segAt(S,t),s=S[i];
         if(i!==cur){if(curV)curV.pause();curV=null;if(s.shot&&s.shot.has){curV=this.vids.get(s.shot.id)||null;if(curV)curV.play().catch(()=>{})}cur=i}
-        drawSeg(ctx,s,t-s.t0,curV);onTime&&onTime(t,T);id=requestAnimationFrame(loop)};
+        drawSeg(ctx,s,t-s.t0,curV);put();onTime&&onTime(t,T);id=requestAnimationFrame(loop)};
       id=requestAnimationFrame(loop);
     });
   }
@@ -1609,7 +1660,7 @@ function rememberSpot(){if(!P||curView==="home")return;P.spot={tab:curView,y:$("
 function resumeSpot(){const sp=(P&&P.spot)||{tab:"shots",y:0};header();setTab(["shots","titles","trailer","poster"].includes(sp.tab)?sp.tab:"shots");const y=sp.y||0;if(y){requestAnimationFrame(()=>$("#main").scrollTop=y);setTimeout(()=>$("#main").scrollTop=y,400)}}
 async function autoSave(){if(P&&P.group&&isSaved(P.pid)){rememberSpot();await storeProject(P.group,P.owner)}}
 function show(id){closeDone();rememberSpot();curView=id;["home","shots","titles","trailer","poster"].forEach(v=>$("#v-"+v).hidden=v!==id)}
-let awayAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){awayAt=Date.now();rememberSpot();autoSave();try{$("#doneVideo").pause()}catch(e){}try{Player.stop()}catch(e){}}else if(awayAt&&Date.now()-awayAt>20000)closeDone()});
+let awayAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){awayAt=Date.now();rememberSpot();autoSave();try{$("#doneVideo").pause()}catch(e){}try{Player.stop()}catch(e){}}else if(awayAt&&Date.now()-awayAt>20000&&!keepDone)closeDone()});
 function setTab(t){Player.stop();exitFs();tab=t;show(t);document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));$("#main").scrollTop=0;
   if(t==="shots")renderShots();if(t==="titles")renderTitles();if(t==="trailer")renderTrailer();if(t==="poster")renderPoster()}
 function header(){const has=!!P;$("#tabs").hidden=!has;$("#newBtn").hidden=!has;$("#saveBtnTop").hidden=!has;$("#genreChip").hidden=!has;
@@ -1685,7 +1736,7 @@ async function drawCardPreview(){await fontsReady;const S=segs(),k=cardKey==="re
 /* ---- trailer page ---- */
 let playing=false,selBlk=-1;
 function renderTrailer(){libReady.then(()=>{if(tab==="trailer"&&P){loadMusicBuf().then(()=>{renderMusic();drawWave()})}});
-  const S=segs(),T=total();$("#tcTot").textContent=tc(T);$("#specDur").textContent=tc(T);
+  const S=segs(),T=total();$("#tcTot").textContent=tc(T);$("#specDur").textContent=mmss(T);renderExport();
   const lane=$("#laneV");lane.innerHTML="";
   S.forEach((s,i)=>{const b=document.createElement("div");b.style.flex=s.d;b.dataset.i=i;
     if(s.c){b.className="blk card";b.innerHTML=`<em>${esc(s.c==="credits"?"קרדיטים":cardText(s.c))}</em>`}
@@ -1781,7 +1832,7 @@ async function posterSource(){const si=posterShot();
   const img=await svgImage(art(P.genre).replace('class="art"','width="600" height="798"'));return img?{img,w:600,h:798,grade:false}:null}
 function drawCover(ctx,src,CW,CH,pos){if(!src)return;const s=Math.max(CW/src.w,CH/src.h),dw=src.w*s,dh=src.h*s;const x=(CW-dw)*(1-pos/100),y=(CH-dh)/2;ctx.filter=src.grade?G().look.grade:"none";ctx.drawImage(src.img,x,y,dw,dh);ctx.filter="none"}
 function posterTagline(){const o=posterOpts();if(o.tag==="none")return"";if(o.tag==="custom")return o.custom||"";if(/^p\d$/.test(o.tag))return(G().posterTags||[])[+o.tag.slice(1)]||"";return P.titles[o.tag]||""}
-async function drawPoster(cv){await fontsReady;const o=posterOpts(),thumb=o.mode==="thumb",CW=thumb?1280:1080,CH=thumb?720:1620;cv.width=CW;cv.height=CH;
+async function drawPoster(cv,mode){await fontsReady;const o=posterOpts(),thumb=(mode||o.mode)==="thumb",CW=thumb?1280:1080,CH=thumb?720:1620;cv.width=CW;cv.height=CH;
   const ctx=cv.getContext("2d"),pl=PAL(),horror=isHorror(),accent=horror?"#d8473f":pl.accent,glow=horror?"rgba(200,20,20,.6)":pl.glow;
   ctx.save();ctx.fillStyle="#000";ctx.fillRect(0,0,CW,CH);const src=await posterSource();drawCover(ctx,src,CW,CH,o.pos);
   const tint=G().look.tint;if(src&&src.grade&&tint){ctx.globalCompositeOperation="soft-light";ctx.fillStyle=tint;ctx.fillRect(0,0,CW,CH);ctx.globalCompositeOperation="source-over"}
@@ -1828,34 +1879,54 @@ async function posterOut(mode){const cv=$("#posterCanvas");await drawPoster(cv);
 $("#posterSave").onclick=()=>posterOut("save");
 
 /* ============ EXPORT ============ */
-let lastBlob=null,lastName="",wake=null;
+let last=null,keepDone=false,wake=null;
 async function wakeOn(){try{wake=await navigator.wakeLock.request("screen")}catch(e){wake=null}}
 function wakeOff(){try{wake&&wake.release()}catch(e){}wake=null}
 function busy(on,o={}){$("#busy").hidden=!on;if(!on)return;$("#busyEyebrow").textContent=o.eyebrow||"עיבוד";$("#busyTitle").textContent=o.title||"";$("#busyNote").textContent=o.note||"";$("#busyTc").textContent="";$("#busyBar").style.width="0";const b=$("#busyCancel");b.hidden=!o.cancel;b.textContent="ביטול";b.onclick=()=>Player.stop()}
 function alertBox(t){busy(true,{eyebrow:"שימו לב",title:t});const b=$("#busyCancel");b.hidden=false;b.textContent="סגור";b.onclick=()=>busy(false)}
+/* The last finished file stays on the device, so it can be opened again after the window closes or the app restarts. */
+const XLS="trailerlab.export",SIZES={sd:{w:960,h:540,bps:2.8e6},hd:{w:1280,h:720,bps:5e6}};
+const expQ=()=>{try{return localStorage.getItem("trailerlab.quality")==="hd"?"hd":"sd"}catch(e){return"sd"}};
+const coarse=()=>matchMedia("(pointer:coarse)").matches;
+const expMeta=()=>{try{return JSON.parse(localStorage.getItem(XLS))}catch(e){return null}};
+const lastInfo=m=>[mmss(m.dur),m.w+"×"+m.h,(m.size/1048576).toFixed(1)+" MB",...(m.ext==="mp4"?[]:["WEBM"])].join(" · ");
+async function renderExport(){document.querySelectorAll("#qSeg button").forEach(b=>b.classList.toggle("on",b.dataset.q===expQ()));
+  if(!last){const m=expMeta(),b=m&&await getClip("export:last");if(b&&!last)last={...m,blob:b}}
+  const el=$("#lastExp");el.hidden=!(last&&P&&last.pid===P.pid);if(el.hidden)return;$("#lastImg").src=last.cover;$("#lastInfo").textContent=lastInfo(last)}
+async function dropExport(pid){const m=last||expMeta();if(!m||m.pid!==pid)return;last=null;try{localStorage.removeItem(XLS)}catch(e){}await delClip("export:last")}
+function openDone(){if(!last)return;keepDone=false;const v=$("#doneVideo");if(v.dataset.at!==String(last.at)){if(v.src)URL.revokeObjectURL(v.src);v.poster=last.cover;v.src=URL.createObjectURL(last.blob);v.dataset.at=last.at}
+  $("#doneInfo").textContent=lastInfo(last);$("#doneMsg").textContent=last.phone?"":"הדפדפן הזה לא יוצר MP4 רגיל, ולכן וואטסאפ אולי לא יפתח את הקובץ. עדכנו את Chrome וייצאו שוב.";$("#done").hidden=false}
+$("#lastExp").onclick=openDone;
+$("#qSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("trailerlab.quality",b.dataset.q)}catch(x){}renderExport()};
 $("#exportBtn").onclick=async()=>{
   if(pickMime(true)===null){alertBox("הדפדפן הזה לא תומך בהקלטת וידאו. נסה ב-Chrome.");return}
-  Player.stop();exitFs();busy(true,{eyebrow:"ייצוא",title:"מייצא את הטריילר",note:"השאר את המסך דלוק",cancel:true});await wakeOn();
-  const T=total();
-  const r=await Player.play({record:true,onTime:t=>{$("#busyBar").style.width=(t/T*100)+"%";$("#busyTc").textContent=tc(t)+" / "+tc(T);setHead(t)}});
-  wakeOff();busy(false);
-  if(!r.done||!r.blob)return;
-  lastBlob=r.blob;const ext=r.blob.type.includes("mp4")?"mp4":"webm";lastName=`${(P.titles.title||"trailer").replace(/[\\/:*?"<>|]/g,"").trim()||"trailer"} - trailer.${ext}`;
-  const v=$("#doneVideo");if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(r.blob);
-  $("#doneInfo").textContent=`${ext.toUpperCase()} · 1280×720 · ${(r.blob.size/1048576).toFixed(1)} MB`;$("#doneMsg").textContent="";$("#done").hidden=false;
+  Player.stop();exitFs();busy(true,{eyebrow:"ייצוא",title:"מייצא את הטריילר לקובץ",note:"השאירו את המסך דלוק",cancel:true});await wakeOn();
+  const T=total(),q=SIZES[expQ()],from=Date.now(),cover=document.createElement("canvas");
+  try{await drawPoster(cover,"thumb")}catch(e){cover.width=W;cover.height=H}
+  const r=await Player.play({record:{...q,cover},onTime:t=>{$("#busyBar").style.width=(t/T*100)+"%";$("#busyTc").textContent=tc(t)+" / "+tc(T);setHead(t)}});
+  wakeOff();
+  if(!r.done||!r.blob){busy(false);if(awayAt>from)alertBox("הייצוא נעצר כי יצאתם מהאפליקציה. ייצאו שוב והשאירו אותה פתוחה עד הסוף.");return}
+  $("#busyNote").textContent="מסדר את הקובץ";$("#busyCancel").hidden=true;
+  const sm=document.createElement("canvas");sm.width=640;sm.height=360;sm.getContext("2d").drawImage(cover,0,0,640,360);const jpg=sm.toDataURL("image/jpeg",.8);
+  let blob=r.blob,dur=T,phone=false;
+  if(blob.type.includes("mp4"))try{const m=await tidyMp4(blob,Uint8Array.from(atob(jpg.split(",")[1]),c=>c.charCodeAt(0)));if(m){blob=m.blob;dur=m.dur;phone=m.phone}else phone=true}catch(e){console.error("tidyMp4",e)}
+  const ext=blob.type.includes("mp4")?"mp4":"webm",name=`${(P.titles.title||"trailer").replace(/[\\/:*?"<>|]/g,"").trim()||"trailer"} - trailer.${ext}`;
+  const m={pid:P.pid,name,ext,dur,phone,w:q.w,h:q.h,size:blob.size,cover:jpg,at:Date.now()};last={...m,blob};
+  await putClip("export:last",blob);try{localStorage.setItem(XLS,JSON.stringify(m))}catch(e){}
+  busy(false);renderExport();openDone();
 };
-$("#doneClose").onclick=()=>{$("#done").hidden=true;$("#doneVideo").pause()};
+$("#doneClose").onclick=()=>{keepDone=false;closeDone()};
 async function saveFile(blob,name,msg,mode){mode=mode||"save";msg.textContent="";
   try{if(window.claude&&window.claude.use){const d=await window.claude.use("downloads");if(d){try{await d.save({filename:name,data:blob});msg.textContent="נשמר.";return}catch(e){if(e&&e.code==="declined"){msg.textContent="השמירה בוטלה.";return}}}}}catch(e){}
-  if(mode==="share"){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:P?P.titles.title:"Trailer Lab"});msg.textContent="נשלח. אפשר לבחור וואטסאפ, דרייב, גלריה או כל אפליקציה אחרת.";return}}catch(e){if(e&&e.name==="AbortError"){msg.textContent="השיתוף בוטל.";return}}
+  if(mode==="share"){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});msg.textContent="נשלח.";return}}catch(e){if(e&&e.name==="AbortError"){msg.textContent="השיתוף בוטל.";return}if(e&&e.name==="NotAllowedError"){msg.textContent="השיתוף לא נפתח. לחצו שוב על שיתוף.";return}}
     msg.textContent="השיתוף לא נתמך בדפדפן הזה, אז שומרים במקום זה.";}
-  if(window.showSaveFilePicker){try{const ext=(name.split(".").pop()||"").toLowerCase();const mime=blob.type.split(";")[0]||"application/octet-stream";
+  if(window.showSaveFilePicker&&!coarse()){try{const ext=(name.split(".").pop()||"").toLowerCase();const mime=blob.type.split(";")[0]||"application/octet-stream";
       const h=await showSaveFilePicker({suggestedName:name,types:[{description:ext==="png"?"תמונה":"וידאו",accept:{[mime]:["."+ext]}}]});const w=await h.createWritable();await w.write(blob);await w.close();msg.textContent="נשמר בתיקייה שבחרת: "+h.name;return}
     catch(e){if(e&&e.name==="AbortError"){msg.textContent="השמירה בוטלה.";return}}}
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   msg.innerHTML="נשמר בתיקיית <b>ההורדות (Downloads)</b> בטלפון.<br>מוצאים אותו באפליקציית <b>הקבצים</b> או בגלריה, בשם: "+esc(name)}
-$("#saveBtn").onclick=async()=>{if(!lastBlob)return;await saveFile(lastBlob,lastName,$("#doneMsg"),"save")};
-$("#shareBtn").onclick=async()=>{if(!lastBlob)return;await saveFile(lastBlob,lastName,$("#doneMsg"),"share")};
+$("#saveBtn").onclick=()=>{if(!last)return;keepDone=true;saveFile(last.blob,last.name,$("#doneMsg"),"save")};
+$("#shareBtn").onclick=()=>{if(!last)return;keepDone=true;saveFile(last.blob,last.name,$("#doneMsg"),"share")};
 $("#posterShare").onclick=()=>posterOut("share");
 
 /* ============ CAMERA ============ */
@@ -1990,10 +2061,11 @@ $("#saveBtnTop").onclick=saveAndExit;
 
 
 /* ============ SPLASH, MENU, ABOUT ============ */
-const VERSION="5.3";
+const VERSION="5.4";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["5.3","היום",["קליפ חגים נפתח, אחרי ספורט: חנוכה עם 13 שוטים, כותרות של חנוכה ושלושה קטעי מוזיקה"]],
+  ["5.4","היום",["ייצוא לקובץ MP4 רגיל: האורך נכון, נפתח מהר, ויש תמונה ממוזערת עם שם הסרט","בחירת גודל: קל (960×540) או HD (1280×720)","כפתורי שיתוף ושמירה גדולים למעלה, והקובץ המוכן נשאר בדף הטריילר","קליפ חגים: \"Magic Forest\" יצאה מרשימת המוזיקה"]],
+  ["5.3","",["קליפ חגים נפתח, אחרי ספורט: חנוכה עם 13 שוטים, כותרות של חנוכה ושלושה קטעי מוזיקה"]],
   ["5.2","",["מסך הפתיחה: \"בקרוב בבתי הקולנוע\" על אריח ענבר, בצבעי האייקון"]],
   ["5.1","",["קרדיט למוזיקה בסוף הטריילר: שם הקטע והיוצר מופיעים בפס התחתון של כרטיס הסיום","ייבוא מהגלריה: עד 5 שניות וידאו לכל שוט. קליפ ארוך יותר לא נכנס, ומופיעה הודעה"]],
   ["5.0","",["קריינות: לחיצה על הכפתור הירוק משמיעה, ↻ מקליט מחדש בלחיצה אחת","ציורים חדשים לשוטי אינסרט: מפה, מגירה, אבן קסומה, נר, מגפיים ופיצוץ קמח, במקום המפתח שחזר יותר מדי"]],
