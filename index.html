@@ -128,7 +128,8 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .it .bd{min-width:0;display:flex;flex-direction:column;gap:5px}
 .it .tt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .it .tt b{font-size:15px}
-.it .stype{font-size:11px;color:var(--accent);border:1px solid rgba(240,165,64,.35);border-radius:3px;padding:0 5px}
+.it .stype{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;color:var(--accent);line-height:1.2}
+.it .stype span{font-size:16px;font-weight:700}.it .stype bdi{font-size:13px;font-weight:500}
 .it .hint{color:var(--dim);font-size:12.5px;line-height:1.45}
 .it .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .st{font-family:var(--mono);font-size:10px;letter-spacing:.08em;border-radius:3px;padding:1px 6px;white-space:nowrap}
@@ -760,6 +761,7 @@ const GENRES={
 };
 /* ---- more genres: built with a small helper so every template has the same frame ---- */
 const TYPE={OPEN:"שוט פתיחה",INS:"אינסרט",ELS:"רחב מאוד",WS:"שוט רחב",LS:"לונג שוט",MS:"שוט בינוני",CU:"קלוז אפ",ECU:"תקריב קיצוני",LOW:"זווית נמוכה",HIGH:"זווית גבוהה",OTS:"מעבר לכתף",POV:"נקודת מבט",PAN:"פאן",TRK:"מעקב",DOLLY:"דולי אין","2S":"טו שוט",ACT:"אקשן",SIL:"צללית",GLM:"הצצה",SHAKE:"מצלמה רועדת"};
+const TYPE_EN={OPEN:"Opening Shot",INS:"Insert",ELS:"Extreme Long Shot",WS:"Wide Shot",LS:"Long Shot",MS:"Medium Shot",CU:"Close-Up",ECU:"Extreme Close-Up",LOW:"Low Angle",HIGH:"High Angle",OTS:"Over the Shoulder",POV:"Point of View",PAN:"Pan",TRK:"Tracking Shot",DOLLY:"Dolly In","2S":"Two Shot",ACT:"Action Shot",SIL:"Silhouette",GLM:"Glimpse",SHAKE:"Handheld Shake"};
 const sh=(tag,label,hint,d,art)=>Object.assign({s:1,tag,type:TYPE[tag],label,hint,d},art?{art}:{});
 const BASE_T={logo:"TRAILER LAB",filmby:"סרטם של גל זיו והצוות",release:"בקרוב"};
 /* order: open, logo, clue, film-by, two shots, t1, two, t2, two, t3, two, t4, two, t5, ending, title, credits */
@@ -1708,7 +1710,7 @@ function renderShots(){
       li.onclick=()=>{cardKey=s.c;setTab("titles")};li.onkeydown=e=>{if(e.key==="Enter")li.onclick()}}
     else{const sh=s.shot;li.className="it";
       li.innerHTML=`<div class="th">${sh.has&&sh.thumb?`<img alt="" src="${sh.thumb}">`:`<div class="board">${shotArt(s.art||s.tag)}</div>`}<span class="tag">${s.tag}</span><span class="num">${String(s.si+1).padStart(2,"0")}</span></div>
-      <div class="bd"><div class="tt"><b>${esc(s.label)}</b><span class="stype">${esc(s.type)}</span>${sh.has?'<span class="st ok">צולם</span>':'<span class="st no">חסר</span>'}</div>
+      <div class="bd"><div class="stype"><span>${esc(s.type)}</span>${TYPE_EN[s.tag]?`<bdi dir="ltr">${TYPE_EN[s.tag]}</bdi>`:""}</div><div class="tt"><b>${esc(s.label)}</b>${sh.has?'<span class="st ok">צולם</span>':'<span class="st no">חסר</span>'}</div>
       <div class="mono dim" style="font-size:11px;direction:ltr;text-align:end">${tc(s.t0)} · ${sec(s.d)}</div>
       <div class="hint">${esc(s.hint)}</div>
       <div class="acts">${sh.has?`<button class="btn sm" data-a="trim">בחירת קטע</button><button class="btn sm rec" data-a="cam"><i></i>צלם שוב</button>`:`<button class="btn sm rec" data-a="cam"><i></i>צלם</button><button class="btn sm ghost" data-a="file">מהגלריה</button>`}</div></div>`;
@@ -2077,10 +2079,11 @@ $("#saveBtnTop").onclick=saveAndExit;
 
 
 /* ============ SPLASH, MENU, ABOUT ============ */
-const VERSION="5.5";
+const VERSION="5.6";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["5.5","היום",["כל טריילר שהתחלתם נשמר לבד במסך הבית, עם שם זמני. את שם הצוות אפשר להוסיף אחר כך","אין יותר \"אל תשמור\": פרויקט נמחק רק מהפח במסך הבית, עם אישור"]],
+  ["5.6","היום",["דף השוטים: השם המלא של סוג השוט מופיע בגדול, בעברית ובאנגלית, ליד הקיצור שעל התמונה"]],
+  ["5.5","",["כל טריילר שהתחלתם נשמר לבד במסך הבית, עם שם זמני. את שם הצוות אפשר להוסיף אחר כך","אין יותר \"אל תשמור\": פרויקט נמחק רק מהפח במסך הבית, עם אישור"]],
   ["5.4","",["ייצוא לקובץ MP4 רגיל: האורך נכון, נפתח מהר, ויש תמונה ממוזערת עם שם הסרט","בחירת גודל: קל (960×540) או HD (1280×720)","כפתורי שיתוף ושמירה גדולים למעלה, והקובץ המוכן נשאר בדף הטריילר","קליפ חגים: \"Magic Forest\" יצאה מרשימת המוזיקה"]],
   ["5.3","",["קליפ חגים נפתח, אחרי ספורט: חנוכה עם 13 שוטים, כותרות של חנוכה ושלושה קטעי מוזיקה"]],
   ["5.2","",["מסך הפתיחה: \"בקרוב בבתי הקולנוע\" על אריח ענבר, בצבעי האייקון"]],
