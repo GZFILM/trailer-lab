@@ -380,6 +380,45 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .drawer nav hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 .drawer .df{padding:12px 18px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--faint);line-height:1.6}
 .drawer .df span{direction:ltr;display:inline-block}
+/* gate: continue a trailer or start a new one */
+#app.off .bar{background:none;border-color:transparent}
+#app.gateon .bar .logo,#app.gateon .bar .by{visibility:hidden}
+#app.gateon main{overflow:hidden auto;margin-top:-60px}#app.gateon .bar{position:relative;z-index:2}
+.gate{position:relative;min-height:100%;display:flex;overflow:hidden;background:#0b0c0e;isolation:isolate}
+.reel{position:absolute;z-index:-1;inset:-6% -30% auto;height:66%;display:flex;flex-direction:column;gap:12px;transform:rotate(-7deg);transform-origin:50% 40%}
+.reel .strip{flex:1;min-height:0;display:flex;justify-content:center;gap:10px;padding:13px 0;background:#000;border-block:1px solid rgba(240,165,64,.25);position:relative;animation:drift 46s ease-in-out infinite alternate}
+.reel .strip:nth-child(2){animation-direction:alternate-reverse}
+.reel .strip::before,.reel .strip::after{content:"";position:absolute;inset-inline:0;height:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 8px,transparent 8px 20px)}
+.reel .strip::before{top:4px}.reel .strip::after{bottom:4px}
+.reel .fr{height:100%;aspect-ratio:3/4;flex:none;border-radius:4px;overflow:hidden}
+.reel .fr svg{width:100%;height:100%;display:block}
+.gate::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(75% 34% at 50% 45%,rgba(11,12,14,.86),rgba(11,12,14,.3) 100%),linear-gradient(to bottom,rgba(11,12,14,.55) 0,rgba(11,12,14,.12) 22%,rgba(11,12,14,.62) 48%,#0b0c0e 66%)}
+@keyframes drift{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
+.gatein{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding-top:84px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.gate .lockup{display:flex;flex-direction:column;align-items:flex-end;direction:ltr}
+.gate .mark{font-family:var(--brand);font-weight:400;font-size:clamp(64px,20.5vw,132px);letter-spacing:.05em;line-height:.9;direction:ltr;color:#f3f5f7;text-shadow:0 3px 22px #000,0 0 40px rgba(240,165,64,.4)}
+.gate .mark b{font-weight:400;color:var(--accent)}
+.gate .soon{font-family:"Secular One",var(--ui);font-size:clamp(16px,4.4vw,26px);line-height:1;direction:rtl;color:#0E1114;background:linear-gradient(180deg,#F6B862,#E99A38);padding:.28em .6em .32em;border-radius:4px;margin:.35em .1em 0 0}
+.gtag{margin:0 0 10px;padding:3px 14px;border-radius:99px;background:rgba(11,12,14,.72);font-size:clamp(18px,5vw,24px);font-weight:500;color:#e7e9ec;text-align:center;text-shadow:0 2px 10px #000}
+.doors{width:100%;display:grid;gap:12px}
+.door{display:flex;align-items:center;gap:14px;width:100%;min-width:0;min-height:92px;padding:12px;border-radius:14px;border:1px solid #4a515d;background:#1f232a;color:var(--fg);text-align:start;cursor:pointer}
+.door.main{background:linear-gradient(180deg,#F6B862,#E99A38);border-color:#F6B862;color:#0E1114;box-shadow:0 6px 34px rgba(240,165,64,.28)}
+.door:active{transform:scale(.985)}
+.dic{flex:none;width:66px;height:66px;border-radius:10px;display:grid;place-items:center;background:rgba(240,165,64,.14) center/cover;color:var(--accent)}
+.door.main .dic{background-color:#0E1114;color:#F6B862}.dic svg{width:34px;height:34px;filter:drop-shadow(0 1px 5px rgba(0,0,0,.8))}
+.dic.pic{width:104px;color:#fff!important}
+.dtx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.dtx b{font-family:"Secular One",var(--ui);font-weight:400;font-size:27px;line-height:1.1}
+.dtx small{white-space:pre-line;font-size:14px;line-height:1.3;color:#b4bac3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.door.main small{color:#2b1d08}
+.gatelink{justify-self:center;background:none;border:0;padding:8px 14px;font-size:14px;color:var(--dim);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(min-width:700px){.doors{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.gatelink{grid-column:1/-1}.gatein{justify-content:center;padding-top:20vh}}
+@media(max-height:480px){.gatein{padding-top:56px;gap:8px}.gate .mark{font-size:64px}.gtag{display:none}.doors{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.door{min-height:76px}.gatelink{grid-column:1/-1}}
+.phero{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.phero p{margin:0;color:var(--dim);font-size:15px}
+.ptitle{font-family:"Secular One",var(--ui);font-weight:400;font-size:clamp(38px,11vw,60px);line-height:1.05;background:linear-gradient(180deg,#F9CB86,#E99A38);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sv [data-go-on]{cursor:pointer}
+.sv .meter{margin-top:6px}
 .copyfoot{text-align:center;font-size:11px;color:var(--faint);padding:8px 0 4px;line-height:1.6}
 .copyfoot span{direction:ltr;display:inline-block}
 .saved{display:grid;gap:8px;margin-top:8px}
@@ -417,20 +456,34 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
     <button class="proj" id="projName" aria-label="חזרה לרשימת השוטים"></button>
     <button class="chip" id="genreChip" hidden aria-label="חזרה לרשימת השוטים"></button>
     <button class="ib" id="saveBtnTop" title="שמירה ויציאה" aria-label="שמירה ויציאה" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></button>
-    <button class="ib" id="newBtn" title="פרויקט חדש" aria-label="פרויקט חדש" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ib" id="newBtn" title="טריילר חדש" aria-label="טריילר חדש" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
   </header>
 
   <main id="main">
-    <section class="view gut" id="v-home" hidden>
-      <div class="hero">
-        <span class="eyebrow">פרויקט חדש</span>
-        <h1 class="h1">איזה טריילר מצלמים היום?</h1>
-        <p class="dim" style="margin:0">צלמו. ערכו. תהיו הבמאים. בוחרים ז׳אנר, מצלמים כל שוט 5 שניות לפי רשימת שוטים של במאי, והאפליקציה עורכת טריילר עם כותרות, מוזיקה וקרדיטים.</p>
+    <section class="gate" id="v-home" hidden>
+      <div class="reel" id="reel" aria-hidden="true"></div>
+      <div class="gatein gut">
+        <div class="lockup"><h1 class="mark">TRAILER<b>LAB</b></h1><div class="soon">בקרוב בבתי הקולנוע</div></div>
+        <p class="gtag">צלמו. ערכו. תהיו הבמאים.</p>
+        <div class="doors">
+          <button class="door" id="goCont" hidden><span class="dic" id="contPic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="dtx"><b>המשך טריילר</b><small id="contInfo"></small></span></button>
+          <button class="door" id="goNew"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="dtx"><b>טריילר חדש</b><small>בוחרים ז׳אנר ומתחילים לצלם</small></span></button>
+          <button class="gatelink" id="goAll" hidden>שינוי שם או מחיקה</button>
+        </div>
+        <div class="copyfoot">© כל הזכויות שמורות · <span>G.Z MOTION LAB</span></div>
       </div>
-      <button class="panel cont" id="contCard" hidden></button>
+    </section>
+
+    <section class="view gut" id="v-new" hidden>
+      <div class="phero"><button class="btn sm" data-gate><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>חזרה</button>
+        <h1 class="ptitle">טריילר חדש</h1><p>איזה טריילר מצלמים היום? בוחרים ז׳אנר ומתחילים לצלם. הכול נשמר לבד.</p></div>
       <div class="genres" id="genres"></div>
-      <div id="savedWrap" hidden><div class="ghead"><span class="eyebrow">פרויקטים שמורים · מהחדש לישן</span><span class="note" id="savedCount"></span></div><div class="saved" id="savedList"></div></div>
-      <div class="copyfoot">© כל הזכויות שמורות · <span>G.Z MOTION LAB</span></div>
+    </section>
+
+    <section class="view gut" id="v-saved" hidden>
+      <div class="phero"><button class="btn sm" data-gate><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>חזרה</button>
+        <h1 class="ptitle">המשך טריילר</h1><p>בחרו את הטריילר שלכם. ממשיכים בדיוק איפה שעצרתם.</p></div>
+      <div class="saved" id="savedList"></div>
     </section>
 
     <section class="view gut" id="v-shots" hidden>
@@ -632,11 +685,11 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 <aside class="drawer" id="drawer" dir="rtl" aria-label="תפריט">
   <div class="dh"><span class="logo">TRAILER<b>LAB</b></span><span class="note">צילום טריילרים קולנועיים</span></div>
   <nav>
-    <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg><span>בית<small>בחירת ז׳אנר והפרויקט שלך</small></span></button>
+    <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg><span>בית<small>המשך טריילר או טריילר חדש</small></span></button>
     <button data-go="shots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>הפרויקט שלי<small>רשימת שוטים וצילום</small></span></button>
     <button data-go="trailer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>הטריילר<small>צפייה, מוזיקה וייצוא</small></span></button>
     <button data-go="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span>שמירה ויציאה<small>שומרים את הטריילר בשם הצוות או הקולנוען וממשיכים בפעם הבאה</small></span></button>
-    <button data-go="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>פרויקט חדש</span></button>
+    <button data-go="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>טריילר חדש<small>בחירת ז׳אנר</small></span></button>
     <hr>
     <button data-go="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span>שיתוף האפליקציה<small>שלח קישור לחברים</small></span></button>
     <button data-go="install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span>הוספה למסך הבית<small>אייקון כמו אפליקציה</small></span></button>
@@ -1664,38 +1717,50 @@ const art=id=>`<svg class="art" viewBox="0 0 200 266" preserveAspectRatio="xMidY
 /* ============ UI ============ */
 let tab="shots",cardKey="t1";
 function closeDone(){const d=$("#done");if(d&&!d.hidden){d.hidden=true;try{$("#doneVideo").pause()}catch(e){}}}
-let curView="home";
-function rememberSpot(){if(!P||curView==="home")return;P.spot={tab:curView,y:$("#main").scrollTop};try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
+let curView="home";const OFF=["home","new","saved"]; /* pages outside a trailer */
+function rememberSpot(){if(!P||OFF.includes(curView))return;P.spot={tab:curView,y:$("#main").scrollTop};try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
 function resumeSpot(){const sp=(P&&P.spot)||{tab:"shots",y:0};header();setTab(["shots","titles","trailer","poster"].includes(sp.tab)?sp.tab:"shots","stay");const y=sp.y||0;if(y){requestAnimationFrame(()=>$("#main").scrollTop=y);setTimeout(()=>$("#main").scrollTop=y,400)}}
 async function autoSave(){clearTimeout(autoT);if(!P)return false;const saved=isSaved(P.pid);if(!saved&&!worth(P))return false;rememberSpot();if(!P.group){P.auto=true;P.group=autoName(P)}return storeProject(P.group,P.owner)}
-function show(id){closeDone();rememberSpot();curView=id;["home","shots","titles","trailer","poster"].forEach(v=>$("#v-"+v).hidden=v!==id)}
+function show(id){closeDone();rememberSpot();curView=id;[...OFF,"shots","titles","trailer","poster"].forEach(v=>$("#v-"+v).hidden=v!==id);
+  const off=OFF.includes(id);$("#app").classList.toggle("off",off);$("#app").classList.toggle("gateon",id==="home");if(off){$("#main").scrollTop=0;document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("on"))}
+  if(id!=="home")$("#reel").innerHTML="";if(id!=="new")$("#genres").innerHTML="";header()}
 let awayAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){awayAt=Date.now();rememberSpot();autoSave();try{$("#doneVideo").pause()}catch(e){}try{Player.stop()}catch(e){}}else if(awayAt&&Date.now()-awayAt>20000&&!keepDone)closeDone()});
 /* titles page: how it opens. "tab" = from the bottom bar, "edit" = from a card, "stay" = back to a saved spot */
 function setTab(t,how){clearTimeout(introT);Player.stop();exitFs();tab=t;show(t);document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));$("#main").scrollTop=0;
   if(t==="shots")renderShots();if(t==="titles")renderTitles(how||"edit");if(t==="trailer")renderTrailer();if(t==="poster")renderPoster()}
-function header(){const has=!!P;$("#tabs").hidden=!has;$("#newBtn").hidden=!has;$("#saveBtnTop").hidden=!has;$("#genreChip").hidden=!has;
+function header(){const has=!!P&&!OFF.includes(curView);$("#tabs").hidden=!has;$("#newBtn").hidden=!has;$("#saveBtnTop").hidden=!has;$("#genreChip").hidden=!has;
   $("#projName").textContent=has?P.titles.title:"";if(has)$("#genreChip").textContent=G().en}
 
-function renderHome(){show("home");header();if(isDirty())autoSave().then(ok=>{if(ok&&curView==="home")renderHome()});
-  document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("on"));
-  const el=$("#genres");el.innerHTML="";
-  Object.entries(GENRES).filter(([id,g])=>!g.soon).forEach(([id,g])=>{const n=g.seq.filter(x=>x.s).length,T=g.seq.reduce((a,x)=>a+x.d,0);
+/* the gate: go on with a trailer, or start a new one */
+const sorted=()=>projList().sort((a,b)=>b.savedAt-a.savedAt);
+const svName=x=>x.owner&&x.owner.type==="solo"?x.owner.name:x.group;
+function renderHome(){show("home");if(isDirty())autoSave().then(ok=>{if(ok&&curView==="home")gateDoors()});gateDoors();
+  const ids=activeGenres().map(([id])=>id),h=Math.ceil(ids.length/2);
+  $("#reel").innerHTML=[ids.slice(0,h),ids.slice(h)].map(r=>`<div class="strip">${r.map(id=>`<div class="fr">${art(id)}</div>`).join("")}</div>`).join("")}
+function gateDoors(){const l=sorted(),n=l.length,x=l[0],c=$("#goCont"),pic=$("#contPic");c.hidden=!n;$("#goAll").hidden=n!==1;
+  c.classList.toggle("main",!!n);$("#goNew").classList.toggle("main",!n);if(!n)return;
+  pic.classList.toggle("pic",!!x.thumb);pic.style.backgroundImage=x.thumb?`linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(${x.thumb})`:"";
+  $("#contInfo").textContent=n===1?`${svName(x)}
+צולמו ${x.done} מתוך ${x.total} שוטים`:`${n} טריילרים מחכים לכם`}
+function openSaved(x){if(P&&x.pid===P.pid){resumeSpot();return}askSaveProject(()=>openProject(x.pid),"open")}
+$("#goCont").onclick=()=>{const l=sorted();if(l.length===1)openSaved(l[0]);else renderSaved()};
+$("#goNew").onclick=()=>renderNew();$("#goAll").onclick=()=>renderSaved();
+document.querySelectorAll("[data-gate]").forEach(b=>b.onclick=()=>renderHome());
+
+function renderNew(){show("new");const el=$("#genres");
+  activeGenres().forEach(([id,g])=>{const n=g.seq.filter(x=>x.s).length,T=g.seq.reduce((a,x)=>a+x.d,0);
     const b=document.createElement("button");b.className="genre";b.innerHTML=`${art(id)}<span class="live">READY</span><div class="meta"><span class="gt${id==="action"?" f-action":""}">${g.name}</span><span class="gd">${g.desc}</span><span class="gs">${n} SHOTS · ${tc(T).slice(0,5)}</span></div>`;
     b.onclick=()=>startGenre(id);el.appendChild(b)});
-  const sl=projList().sort((a,b)=>b.savedAt-a.savedAt),sw=$("#savedWrap");sw.hidden=!sl.length;$("#savedCount").textContent=sl.length?sl.length+" שמורים":"";
+  SOON.forEach(([id,n,d])=>{const x=document.createElement("div");x.className="genre off";x.innerHTML=`${art(id)}<span class="soon">בקרוב</span><div class="meta"><span class="gt">${n}</span><span class="gd">${d}</span></div>`;el.appendChild(x)})}
+
+function renderSaved(){const sl=sorted();if(!sl.length){renderHome();return}show("saved");
   const list=$("#savedList");list.innerHTML="";
   sl.forEach(x=>{const d=document.createElement("div");d.className="sv";const g=GENRES[x.genre]||{name:""};const dt=new Date(x.savedAt);
-    d.innerHTML=`<div class="ct" style="${x.thumb?`background-image:url(${x.thumb})`:""}"></div><div style="min-width:0"><b>${esc(x.owner&&x.owner.type==="solo"?x.owner.name:x.group)}</b><div class="note">${esc(x.owner&&x.owner.type!=="solo"?[x.owner.cls&&("כיתה "+x.owner.cls),x.owner.school].filter(Boolean).join(" · "):(x.owner?"קולנוען":""))}</div><div class="note">${esc(x.title)} · ${g.name} · ${x.done}/${x.total} שוטים</div><div class="note mono" style="direction:ltr;text-align:right;font-size:11px">${dt.toLocaleDateString("he-IL")} ${dt.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}</div>${x.auto?`<button class="namebtn" data-name>+ שם צוות או קולנוען</button>`:""}</div><div class="acts"><button class="btn sm pri" data-open>המשך</button><button class="ib sm" data-del aria-label="מחק פרויקט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`;
-    d.querySelector("[data-open]").onclick=async()=>{if(P&&x.pid===P.pid){resumeSpot();return}askSaveProject(()=>openProject(x.pid),"open")};
+    d.innerHTML=`<div class="ct" data-go-on style="${x.thumb?`background-image:url(${x.thumb})`:""}"></div><div style="min-width:0"><div data-go-on><b>${esc(svName(x))}</b><div class="note">${esc(x.owner&&x.owner.type!=="solo"?[x.owner.cls&&("כיתה "+x.owner.cls),x.owner.school].filter(Boolean).join(" · "):(x.owner?"קולנוען":""))}</div><div class="note">${esc(x.title)} · ${g.name} · ${x.done}/${x.total} שוטים</div><div class="note mono" style="direction:ltr;text-align:right;font-size:11px">${dt.toLocaleDateString("he-IL")} ${dt.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}</div><div class="meter"><i style="width:${x.total?x.done/x.total*100:0}%"></i></div></div>${x.auto?`<button class="namebtn" data-name>+ שם צוות או קולנוען</button>`:""}</div><div class="acts"><button class="btn sm pri" data-open>המשך</button><button class="ib sm" data-del aria-label="מחק פרויקט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`;
+    d.querySelectorAll("[data-open],[data-go-on]").forEach(b=>b.onclick=()=>openSaved(x));
     d.querySelector("[data-del]").onclick=()=>askDeleteProject(x);
-    const nb=d.querySelector("[data-name]");if(nb)nb.onclick=async()=>{let p=P&&P.pid===x.pid?P:null;if(!p)try{p=await IDB.get("proj:"+x.pid)}catch(e){}if(p)nameProject(p,renderHome,"אחר כך")};
-    list.appendChild(d)});
-  const cc=$("#contCard");cc.hidden=true;if(false)
-  if(P){const th=(P.shots.find(s=>s.has&&s.thumb)||{}).thumb;const done=P.shots.filter(s=>s.has).length;
-    cc.innerHTML=`<div class="ct" style="${th?`background-image:url(${th})`:""}"></div><div style="min-width:0"><span class="eyebrow">המשך פרויקט</span><div style="font-size:17px;font-weight:700">${esc(P.titles.title)}</div><div class="note">${G().name} · ${done}/${P.shots.length} שוטים צולמו</div></div><span class="btn sm pri">המשך</span>`;
-    cc.onclick=()=>setTab("shots")}
-  SOON.forEach(([id,n,d])=>{const x=document.createElement("div");x.className="genre off";x.innerHTML=`${art(id)}<span class="soon">בקרוב</span><div class="meta"><span class="gt">${n}</span><span class="gd">${d}</span></div>`;el.appendChild(x)});
-}
+    const nb=d.querySelector("[data-name]");if(nb)nb.onclick=async()=>{let p=P&&P.pid===x.pid?P:null;if(!p)try{p=await IDB.get("proj:"+x.pid)}catch(e){}if(p)nameProject(p,renderSaved,"אחר כך")};
+    list.appendChild(d)})}
 
 const ICON_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>';
 function renderShots(){
@@ -1930,7 +1995,9 @@ $("#exportBtn").onclick=async()=>{
   await putClip("export:last",blob);try{localStorage.setItem(XLS,JSON.stringify(m))}catch(e){}
   busy(false);renderExport();openDone();
 };
-$("#doneClose").onclick=()=>{keepDone=false;closeDone()};
+$("#doneClose").onclick=()=>{keepDone=false;closeDone();
+  /* the trailer is finished: the one moment to ask whose it is, once */
+  if(P&&P.auto&&!P.asked&&last&&last.pid===P.pid){P.asked=true;saveP();nameProject(P,()=>{},"דלג")}};
 async function saveFile(blob,name,msg,mode){mode=mode||"save";msg.textContent="";
   try{if(window.claude&&window.claude.use){const d=await window.claude.use("downloads");if(d){try{await d.save({filename:name,data:blob});msg.textContent="נשמר.";return}catch(e){if(e&&e.code==="declined"){msg.textContent="השמירה בוטלה.";return}}}}}catch(e){}
   if(mode==="share"){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});msg.textContent="נשלח.";return}}catch(e){if(e&&e.name==="AbortError"){msg.textContent="השיתוף בוטל.";return}if(e&&e.name==="NotAllowedError"){msg.textContent="השיתוף לא נפתח. לחצו שוב על שיתוף.";return}}
@@ -2047,12 +2114,12 @@ const savedLabel=p=>p.owner&&p.owner.type==="solo"?p.owner.name:p.group;
 /* leaving a project never loses it: it is saved first, and only the home list can delete it */
 async function askSaveProject(next,why){if(!P){next();return}const p=P,dirty=isDirty();
   if(!isSaved(p.pid)&&!worth(p)){closeCurrent();if(why==="exit")toast("עוד לא צולם כלום, אז אין מה לשמור");next();return}
-  if(!(await autoSave())){alertBox("לא הצלחנו לשמור. כנראה אין מספיק מקום בטלפון. מחקו פרויקטים ישנים ממסך הבית ונסו שוב.");return}
+  if(!(await autoSave())){alertBox("לא הצלחנו לשמור. כנראה אין מספיק מקום בטלפון. מחקו טריילרים ישנים ב״המשך טריילר״ ונסו שוב.");return}
   if(p.auto&&why==="exit"){nameProject(p,()=>{closeCurrent();next()},"דלג");return}
   closeCurrent();if(dirty||why==="exit")toast("נשמר: "+savedLabel(p));next()}
 /* give a saved project the name of its crew or filmmaker */
 function nameProject(p,next,skip){const o=Object.assign({type:"group"},lastOwner(),p.owner||{});
-  info("הטריילר נשמר. של מי הוא?",`<p><b>${esc(p.titles.title)}</b> מחכה במסך הבית. כתבו שם, כדי שיהיה קל למצוא אותו.</p>
+  info("הטריילר נשמר. של מי הוא?",`<p><b>${esc(p.titles.title)}</b> מחכה ב״המשך טריילר״. כתבו שם, כדי שיהיה קל למצוא אותו.</p>
     <div class="seg" id="ownType" style="grid-template-columns:1fr 1fr"><button data-t="group">צוות צילום</button><button data-t="solo">קולנוען</button></div>
     <div id="ownGroup" style="display:flex;flex-direction:column;gap:10px">
       <label class="field2" for="grpName"><span class="note">שם הצוות</span><input id="grpName" maxlength="40" placeholder="למשל: צוות הנשרים" value="${esc(p.owner&&p.owner.type==="group"?p.owner.group:"")}"></label>
@@ -2075,18 +2142,19 @@ function nameProject(p,next,skip){const o=Object.assign({type:"group"},lastOwner
 function saveAndExit(){askSaveProject(()=>{renderHome();$("#main").scrollTop=0},"exit")}
 function askDeleteProject(x){info("למחוק את הפרויקט?",`<p>הפרויקט של <b>${esc(x.group)}</b> (${esc(x.title)}) יימחק, כולל השוטים שצולמו. אי אפשר לשחזר אותו.</p><div class="row"><button class="btn pri grow" id="pdYes">מחק</button><button class="btn grow" id="pdNo">ביטול</button></div>`);
   $("#pdNo").onclick=()=>{$("#infoSheet").hidden=true};
-  $("#pdYes").onclick=async()=>{$("#infoSheet").hidden=true;gone.add(x.pid);if(P&&P.pid===x.pid)closeCurrent();let data=null;try{data=await IDB.get("proj:"+x.pid)}catch(e){}await deleteProjectFiles(data);try{await IDB.del("proj:"+x.pid)}catch(e){}saveProjList(projList().filter(y=>y.pid!==x.pid));renderHome()}}
+  $("#pdYes").onclick=async()=>{$("#infoSheet").hidden=true;gone.add(x.pid);if(P&&P.pid===x.pid)closeCurrent();let data=null;try{data=await IDB.get("proj:"+x.pid)}catch(e){}await deleteProjectFiles(data);try{await IDB.del("proj:"+x.pid)}catch(e){}saveProjList(projList().filter(y=>y.pid!==x.pid));renderSaved()}}
 function toast(t,ms){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),ms||2600)}
-$("#newBtn").onclick=()=>askSaveProject(()=>{renderHome();$("#main").scrollTop=0},"new");
+$("#newBtn").onclick=()=>askSaveProject(renderNew,"new");
 $("#saveBtnTop").onclick=saveAndExit;
 
 
 
 /* ============ SPLASH, MENU, ABOUT ============ */
-const VERSION="5.7";
+const VERSION="5.8";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["5.7","היום",["דף הכותרות נפתח מהמסך, ואחרי שנייה וחצי יורד לבד לכותרת"]],
+  ["5.8","היום",["מסך כניסה חדש: \"המשך טריילר\" או \"טריילר חדש\"","מתחילים לצלם בלי לרשום קבוצה. הכול נשמר לבד, ואת השם כותבים בסוף"]],
+  ["5.7","",["דף הכותרות נפתח מהמסך, ואחרי שנייה וחצי יורד לבד לכותרת"]],
   ["5.6","",["דף השוטים: השם המלא של סוג השוט מופיע בגדול, בעברית ובאנגלית, ליד הקיצור שעל התמונה"]],
   ["5.5","",["כל טריילר שהתחלתם נשמר לבד במסך הבית, עם שם זמני. את שם הצוות אפשר להוסיף אחר כך","אין יותר \"אל תשמור\": פרויקט נמחק רק מהפח במסך הבית, עם אישור"]],
   ["5.4","",["ייצוא לקובץ MP4 רגיל: האורך נכון, נפתח מהר, ויש תמונה ממוזערת עם שם הסרט","בחירת גודל: קל (960×540) או HD (1280×720)","כפתורי שיתוף ושמירה גדולים למעלה, והקובץ המוכן נשאר בדף הטריילר","קליפ חגים: \"Magic Forest\" יצאה מרשימת המוזיקה"]],
@@ -2139,7 +2207,7 @@ function copyLink(btn){const done=()=>{btn.textContent="הקישור הועתק"
 $("#drawer nav").addEventListener("click",async e=>{const b=e.target.closest("button[data-go]");if(!b)return;const go=b.dataset.go;menu(false);
   if(go==="home"){Player.stop();exitFs();renderHome();return}
   if(go==="shots"||go==="trailer"){if(P)setTab(go);else renderHome();return}
-  if(go==="new"){askSaveProject(()=>{renderHome();$("#main").scrollTop=0},"new");return}
+  if(go==="new"){askSaveProject(renderNew,"new");return}
   if(go==="save"){if(P)saveAndExit();else renderHome();return}
   if(go==="share"){try{if(navigator.share){await navigator.share({title:"Trailer Lab",text:"Try Trailer Lab by G.Z Motion Lab",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     info("שיתוף האפליקציה",`<p>שלח את הקישור הזה לחברים. הוא נפתח בכל טלפון וטאבלט.</p><div class="linkbox">${APP_URL}</div><button class="btn pri" id="cpy">העתק קישור</button>`);$("#cpy").onclick=e2=>copyLink(e2.currentTarget);return}
