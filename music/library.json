@@ -178,5 +178,19 @@
       "name": "Piano Elegant Theme",
       "by": "Arik Deri"
     }
+  ],
+  "fun": [
+    {
+      "file": "music/sports/2.mp3",
+      "name": "Super Power Cool Dude"
+    },
+    {
+      "file": "music/sports/1.mp3",
+      "name": "Eighties Action"
+    },
+    {
+      "file": "music/chase/2.mp3",
+      "name": "Movement Proposition"
+    }
   ]
 }

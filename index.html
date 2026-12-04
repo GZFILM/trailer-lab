@@ -990,7 +990,24 @@ Object.assign(GENRES,{
       sh("PAN","החלונות","פאן איטי על חנוכיות דולקות בחלונות או על המדף.",1.8),
       sh("DOLLY","משאלה","מתקרבים לאט אל ילד שמסתכל על הנרות ושותק.",1.8),
       sh("SIL","מול האור","כולם עומדים מול החנוכייה הדולקת, צלליות מול האור.",2.6,"group_sil")],[2.2,2.2,2.2,2.0,2.4]),
-    look:{grade:"saturate(1.15) contrast(1.08) brightness(1.03)",tint:"rgba(255,170,60,.16)",vig:.6,grain:.04,flash:false,flicker:false,pal:{bg:"#0d1530",fill:"#fff1c9",glow:"rgba(255,190,80,.55)",accent:"#ffc75a"}}}
+    look:{grade:"saturate(1.15) contrast(1.08) brightness(1.03)",tint:"rgba(255,170,60,.16)",vig:.6,grain:.04,flash:false,flicker:false,pal:{bg:"#0d1530",fill:"#fff1c9",glow:"rgba(255,190,80,.55)",accent:"#ffc75a"}}},
+  fun:{name:"קליפ כיף",en:"FUN CLIP",font:"karantina",cues:["sports","comedy","chase","musicbox"],desc:"סתם יום משעמם, עד שמישהו לוחץ פליי.",
+    defaults:{...BASE_T,t1:"ואז מישהו לחץ פליי",t2:"אף אחד לא ידע לרקוד",t3:"זה לא עצר אף אחד",t4:"עוד פעם!",t5:"בלי שום סיבה",title:"היום הכי כיף",release:"תודה שרקדתם"},
+    seq:frame([
+      sh("OPEN","שום דבר לא קורה","כל החברים שרועים על הספה או על הדשא. אף אחד לא זז.",2.4,"sofa"),
+      sh("INS","השעון","תקריב על שעון. הזמן לא עובר.",1.6,"clock"),
+      sh("CU","פיהוק","קלוז אפ: הפיהוק הכי גדול שיש לכם.",1.6),
+      sh("INS","פליי","תקריב: אצבע לוחצת על הרמקול או על הטלפון.",1.4,"speaker"),
+      sh("WS","קמים לרקוד","שוט רחב: כולם קופצים על הרגליים, אחד אחרי השני.",1.8),
+      sh("LOW","הרגליים","מצלמה על הרצפה, נעליים רוקדות ממש ליד העדשה.",1.4,"dance_feet"),
+      sh("2S","ריקוד מראה","אחד ממציא תנועה, והשני מעתיק אותה בדיוק.",1.6),
+      sh("TRK","הרכבת","כולם בטור, ידיים על הכתפיים. המצלמה נוסעת לידם.",1.4,"dance_train"),
+      sh("POV","מסתובבים","מחזיקים יד של חבר ומסתובבים יחד לאט. המצלמה היא העיניים.",1.4,"spin"),
+      sh("HIGH","עיגול","מצלמה גבוהה על כולם בעיגול, ידיים נפגשות באמצע.",1.6),
+      sh("ACT","קפיצה ביחד","סופרים עד שלוש וכולם קופצים. הרגע החזק ייבחר אוטומטית.",1.0),
+      sh("INS","קונפטי","זורקים באוויר חתיכות נייר צבעוניות מול המצלמה.",1.2,"confetti"),
+      sh("SIL","ידיים למעלה","כל החבורה מול האור, ידיים באוויר.",2.4,"group_sil")],[2.0,2.0,1.8,1.2,1.6]),
+    look:{grade:"saturate(1.35) contrast(1.08) brightness(1.05)",tint:"rgba(255,80,170,.1)",vig:.3,grain:.02,flash:true,flicker:false,pal:{bg:"#2d0b5a",fill:"#ffffff",glow:"rgba(0,229,255,.5)",accent:"#ffd56b",bounce:1}}}
 });
 const OLD_V1={action:["שוט רחב של המקום","הגיבור נכנס לפריים","קלוז אפ על הגיבור","ידיים בפעולה","ריצה","רגע האקשן","מבט אל המצלמה","שוט סיום"],horror:["הבית מבחוץ","לבד בחדר","מסדרון חשוך","עיניים מפוחדות","צל עובר","יד על הידית","צעקה","הדבר"]};
 const SOON=[
@@ -1001,8 +1018,7 @@ const SOON=[
   ["doc","תעודה","סיפור אמיתי, אנשים אמיתיים ומצלמה שמקשיבה."],
   ["investigation","תחקיר","מסמכים, עדויות ושאלה שאף אחד לא רוצה לענות עליה."],
   ["musical","מחזמר","במה, זרקור ושיר אחד שמשנה הכול."],
-  ["disaster","אסונות","יום רגיל אחד, והאדמה מתחילה לרעוד."],
-  ["fun","קליפ כיף","קליפ קצבי ושמח לחברים, ליום הולדת או סתם בשביל הכיף."]
+  ["disaster","אסונות","יום רגיל אחד, והאדמה מתחילה לרעוד."]
 ];
 const FONTS={
   secular:{name:"סקולר",fam:'"Secular One",Heebo,sans-serif',w:"400",he:1},
@@ -1669,6 +1685,12 @@ const SHOT_ART={
   SIL:'<circle class="lt" cx="80" cy="46" r="32"/>'+GROUND+pers(80,82,1.15,"k"),
   GLM:GROUND+'<rect class="d" x="60" y="12" width="40" height="64"/>'+pers(80,76,1,"k"),
 
+  sofa:GROUND+'<path class="f" d="M22 76V42q0-6 6-6t6 6v12h92V42q0-6 6-6t6 6v34z"/><path class="d" d="M34 54V30q0-6 6-6h80q6 0 6 6v24M80 24v30"/><g class="k"><circle cx="50" cy="40" r="6"/><path d="M46 47h10l14 14 14-2v5l-16 3-20-8z"/><circle cx="112" cy="38" r="6"/><path d="M106 45h11l3 14-4 22h-5l1-18-14-2z"/></g><path class="a" d="M62 16h8l-8 8h8M76 6h6l-6 6h6"/>',
+  speaker:'<path class="d" d="M0 80H160"/><rect class="f" x="78" y="12" width="46" height="68" rx="6"/><circle class="d" cx="101" cy="56" r="16"/><circle class="d" cx="101" cy="56" r="6"/><circle class="lt" cx="101" cy="26" r="9"/><path class="a" d="M98 21l8 5-8 5z"/><path class="f" d="M0 34L60 22 88 23q5 1 5 4t-5 4L62 33 60 46 0 58z"/><path class="a" d="M134 34q8 12 0 24M142 26q14 20 0 40"/>',
+  dance_feet:'<path class="d" d="M0 80H160"/><g transform="rotate(-14 52 60)"><path class="f" d="M34 10H54V52Q70 54 82 60V74H32Z"/><path class="d" d="M32 66H82"/></g><g transform="rotate(10 112 60)"><path class="f" d="M96 12H116V56Q132 58 144 66V80H94Z"/><path class="d" d="M94 72H144"/></g><path class="a" d="M14 66l-8-6M16 76H4M92 40l-6-8M86 84h-12"/>',
+  dance_train:GROUND+pers(36,78,1.05,"f",1)+pers(72,78,1.05,"f",1)+pers(108,78,1.05,"f",1)+'<path class="d" d="M42 42L66 40M78 42L102 40"/><path class="a" d="M28 86H132M124 82l8 4-8 4"/>',
+  spin:'<path class="d" d="M0 34q40-10 80 0t80 0M0 58q40-10 80 0t80 0"/>'+pers(80,116,1.9)+'<path class="f" d="M0 90L14 74 62 60 68 66 30 90zM160 90L146 74 98 60 92 66 130 90z"/><path class="a" d="M30 20Q80 2 130 20M122 12l8 8-11 3"/>',
+  confetti:GROUND+pers(80,80,.9)+'<path class="d" d="M68 48L54 34M92 48L106 34"/><g class="a"><path d="M30 14l6 4M52 8l2 7M76 10l7-3M104 8l3 6M128 16l6-4M22 38l7-2M136 40l5 5M44 24l5-4M116 26l6 3"/></g><g class="f"><rect x="36" y="28" width="5" height="7" transform="rotate(20 38 31)"/><rect x="64" y="16" width="5" height="7" transform="rotate(-30 66 19)"/><rect x="92" y="18" width="5" height="7" transform="rotate(40 94 21)"/><rect x="120" y="36" width="5" height="7" transform="rotate(-15 122 39)"/><rect x="18" y="54" width="5" height="7" transform="rotate(50 20 57)"/><rect x="140" y="58" width="5" height="7" transform="rotate(25 142 61)"/></g>',
   drawer:'<rect class="d" x="34" y="10" width="92" height="76"/><path class="d" d="M34 34H126"/><path class="f" d="M24 46H136L130 70H30Z"/><path class="a" d="M70 58H90"/><circle class="lt" cx="80" cy="46" r="7"/>',
   gem:'<circle class="lt" cx="80" cy="46" r="30" style="opacity:.45"/><path class="f" d="M68 30H92L102 42 80 74 58 42Z"/><path class="d" d="M58 42H102M68 30L74 42 80 74 86 42 92 30"/><path class="a" d="M122 20l3 6 6 3-6 3-3 6-3-6-6-3 6-3zM38 58l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>',
   candle:'<circle class="lt" cx="80" cy="34" r="26" style="opacity:.4"/><path class="lt" d="M80 14Q94 32 80 42Q66 32 80 14Z"/><path class="a" d="M80 42V48"/><rect class="f" x="69" y="48" width="22" height="34" rx="2"/><path class="d" d="M50 84H110"/>',
@@ -2153,7 +2175,7 @@ $("#saveBtnTop").onclick=saveAndExit;
 const VERSION="5.9";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["5.9","היום",["סדר חדש בתפריט: \"טריילר חדש\" מיד אחרי הבית, ו\"שמירה ויציאה\" אחרי הטריילר"]],
+  ["5.9","היום",["סדר חדש בתפריט: \"טריילר חדש\" מיד אחרי הבית, ו\"שמירה ויציאה\" אחרי הטריילר","קליפ כיף נפתח, אחרי קליפ חגים: 13 שוטים, ריקודים וקונפטי"]],
   ["5.8","",["מסך כניסה חדש: \"המשך טריילר\" או \"טריילר חדש\"","מתחילים לצלם בלי לרשום קבוצה. הכול נשמר לבד, ואת השם כותבים בסוף"]],
   ["5.7","",["דף הכותרות נפתח מהמסך, ואחרי שנייה וחצי יורד לבד לכותרת"]],
   ["5.6","",["דף השוטים: השם המלא של סוג השוט מופיע בגדול, בעברית ובאנגלית, ליד הקיצור שעל התמונה"]],
