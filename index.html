@@ -1666,12 +1666,13 @@ let tab="shots",cardKey="t1";
 function closeDone(){const d=$("#done");if(d&&!d.hidden){d.hidden=true;try{$("#doneVideo").pause()}catch(e){}}}
 let curView="home";
 function rememberSpot(){if(!P||curView==="home")return;P.spot={tab:curView,y:$("#main").scrollTop};try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
-function resumeSpot(){const sp=(P&&P.spot)||{tab:"shots",y:0};header();setTab(["shots","titles","trailer","poster"].includes(sp.tab)?sp.tab:"shots");const y=sp.y||0;if(y){requestAnimationFrame(()=>$("#main").scrollTop=y);setTimeout(()=>$("#main").scrollTop=y,400)}}
+function resumeSpot(){const sp=(P&&P.spot)||{tab:"shots",y:0};header();setTab(["shots","titles","trailer","poster"].includes(sp.tab)?sp.tab:"shots","stay");const y=sp.y||0;if(y){requestAnimationFrame(()=>$("#main").scrollTop=y);setTimeout(()=>$("#main").scrollTop=y,400)}}
 async function autoSave(){clearTimeout(autoT);if(!P)return false;const saved=isSaved(P.pid);if(!saved&&!worth(P))return false;rememberSpot();if(!P.group){P.auto=true;P.group=autoName(P)}return storeProject(P.group,P.owner)}
 function show(id){closeDone();rememberSpot();curView=id;["home","shots","titles","trailer","poster"].forEach(v=>$("#v-"+v).hidden=v!==id)}
 let awayAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){awayAt=Date.now();rememberSpot();autoSave();try{$("#doneVideo").pause()}catch(e){}try{Player.stop()}catch(e){}}else if(awayAt&&Date.now()-awayAt>20000&&!keepDone)closeDone()});
-function setTab(t){Player.stop();exitFs();tab=t;show(t);document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));$("#main").scrollTop=0;
-  if(t==="shots")renderShots();if(t==="titles")renderTitles();if(t==="trailer")renderTrailer();if(t==="poster")renderPoster()}
+/* titles page: how it opens. "tab" = from the bottom bar, "edit" = from a card, "stay" = back to a saved spot */
+function setTab(t,how){clearTimeout(introT);Player.stop();exitFs();tab=t;show(t);document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));$("#main").scrollTop=0;
+  if(t==="shots")renderShots();if(t==="titles")renderTitles(how||"edit");if(t==="trailer")renderTrailer();if(t==="poster")renderPoster()}
 function header(){const has=!!P;$("#tabs").hidden=!has;$("#newBtn").hidden=!has;$("#saveBtnTop").hidden=!has;$("#genreChip").hidden=!has;
   $("#projName").textContent=has?P.titles.title:"";if(has)$("#genreChip").textContent=G().en}
 
@@ -1721,7 +1722,10 @@ function renderShots(){
 
 function renderFonts(){const el=$("#fonts");el.innerHTML="";Object.entries(FONTS).forEach(([k,f])=>{const b=document.createElement("button");b.className=P.font===k?"on":"";b.innerHTML=`<span style='font-family:${f.fam};font-weight:${f.w}'>${f.he?"אבג":"Abc"}</span><small>${f.name}</small>`;b.onclick=()=>{P.font=k;saveP();renderFonts();drawCardPreview()};el.appendChild(b)});
   $("#fontNote").textContent=FONTS[P.font]&&!FONTS[P.font].he?"פונט אנגלי: לכותרות באנגלית":""}
-function renderTitles(){
+const INTRO_MS=1500;let introT=0;
+["pointerdown","wheel","touchmove","focusin"].forEach(ev=>$("#main").addEventListener(ev,()=>clearTimeout(introT),{passive:true}));
+function renderTitles(how){
+  clearTimeout(introT);
   renderFonts();
   const S=segs(),f=$("#fields");f.innerHTML="";
   const keys=S.filter(s=>s.c&&s.c!=="credits").map(s=>s.c).concat(["release"]);
@@ -1739,7 +1743,7 @@ function renderTitles(){
     f.appendChild(d)});
   if(P.credits.length<11){const add=document.createElement("button");add.className="btn sm addcr";add.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>הוסף קרדיט <span class="mono dim" style="direction:ltr">(${11-P.credits.length})</span>`;add.onclick=()=>{P.credits.push({role:"תפקיד",name:"שם"});saveP();cardKey="credits";renderTitles();setTimeout(()=>{const i=document.getElementById("cr-r-"+(P.credits.length-1));if(i){i.focus();i.select()}},120)};f.appendChild(add)}
   drawCardPreview();
-  const on=f.querySelector(`.field[data-k="${cardKey}"]`);if(on&&tab==="titles")setTimeout(()=>{on.scrollIntoView({block:"center",behavior:"smooth"});const i=on.querySelector("input:not(.role)")||on.querySelector("input");try{i.focus({preventScroll:true})}catch(e){}},60);
+  const on=f.querySelector(`.field[data-k="${cardKey}"]`);if(on&&tab==="titles"&&how!=="stay")introT=setTimeout(()=>{if(curView!=="titles")return;on.scrollIntoView({block:"center",behavior:"smooth"});if(how==="tab")return;const i=on.querySelector("input:not(.role)")||on.querySelector("input");try{i.focus({preventScroll:true})}catch(e){}},how?INTRO_MS:60);
 }
 function focusField(k,d){cardKey=k;document.querySelectorAll("#fields .field").forEach(x=>x.classList.remove("on"));d.classList.add("on");drawCardPreview()}
 async function drawCardPreview(){await fontsReady;const S=segs(),k=cardKey==="release"?"credits":cardKey,s=S.find(x=>x.c===k)||S.find(x=>x.c==="title");const c=$("#cardCanvas").getContext("2d");STILL=true;drawSeg(c,s,s.d*.6,null);STILL=false}
@@ -2027,7 +2031,7 @@ $("#trimRetake").onclick=()=>{$("#trimVideo").pause();$("#trim").hidden=true;Cam
 addEventListener("resize",()=>{if(!$("#trim").hidden)Trim.draw();if(P&&tab==="trailer"&&!$("#v-trailer").hidden){drawWave();setHead(headT)}});
 
 /* ============ BOOT ============ */
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="titles")cardKey="t1";setTab(b.dataset.tab,"tab")});
 $("#toTrailer").onclick=()=>setTab("trailer");
 $("#projName").onclick=$("#genreChip").onclick=()=>{if(P)setTab("shots")};
 $("#backHome").onclick=()=>{Player.stop();renderHome();$("#main").scrollTop=0};
@@ -2079,10 +2083,11 @@ $("#saveBtnTop").onclick=saveAndExit;
 
 
 /* ============ SPLASH, MENU, ABOUT ============ */
-const VERSION="5.6";
+const VERSION="5.7";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["5.6","היום",["דף השוטים: השם המלא של סוג השוט מופיע בגדול, בעברית ובאנגלית, ליד הקיצור שעל התמונה"]],
+  ["5.7","היום",["דף הכותרות נפתח מהמסך, ואחרי שנייה וחצי יורד לבד לכותרת"]],
+  ["5.6","",["דף השוטים: השם המלא של סוג השוט מופיע בגדול, בעברית ובאנגלית, ליד הקיצור שעל התמונה"]],
   ["5.5","",["כל טריילר שהתחלתם נשמר לבד במסך הבית, עם שם זמני. את שם הצוות אפשר להוסיף אחר כך","אין יותר \"אל תשמור\": פרויקט נמחק רק מהפח במסך הבית, עם אישור"]],
   ["5.4","",["ייצוא לקובץ MP4 רגיל: האורך נכון, נפתח מהר, ויש תמונה ממוזערת עם שם הסרט","בחירת גודל: קל (960×540) או HD (1280×720)","כפתורי שיתוף ושמירה גדולים למעלה, והקובץ המוכן נשאר בדף הטריילר","קליפ חגים: \"Magic Forest\" יצאה מרשימת המוזיקה"]],
   ["5.3","",["קליפ חגים נפתח, אחרי ספורט: חנוכה עם 13 שוטים, כותרות של חנוכה ושלושה קטעי מוזיקה"]],
