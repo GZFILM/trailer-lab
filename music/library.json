@@ -192,5 +192,33 @@
       "file": "music/chase/2.mp3",
       "name": "Movement Proposition"
     }
+  ],
+  "silent": [
+    {
+      "file": "music/comedy/1.mp3",
+      "name": "Sergio's Magic Dustbin"
+    },
+    {
+      "file": "music/chase/1.mp3",
+      "name": "Mistake the Getaway"
+    },
+    {
+      "file": "music/comedy/3.mp3",
+      "name": "Meatball Parade"
+    }
+  ],
+  "auditions": [
+    {
+      "file": "music/comedy/2.mp3",
+      "name": "Mischief Maker"
+    },
+    {
+      "file": "music/sports/2.mp3",
+      "name": "Super Power Cool Dude"
+    },
+    {
+      "file": "music/comedy/3.mp3",
+      "name": "Meatball Parade"
+    }
   ]
 }
