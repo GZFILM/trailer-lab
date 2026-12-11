@@ -315,6 +315,11 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .io b{font-family:var(--mono);font-size:15px;font-weight:500;direction:ltr;text-align:end}
 .note{font-size:12.5px;color:var(--dim)}
 .note.auto{color:#9fe2d4}
+.seq .cutnote{list-style:none;font-size:13px;color:var(--dim);padding:2px 4px}
+.seq .it.cutoff{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;opacity:.6;border-style:dashed;font-size:13px}
+.seq .it.card.cutable{grid-template-columns:auto 1fr auto auto}
+.cutx{border:1px solid var(--line2);background:var(--panel);color:var(--dim);border-radius:6px;font-size:11.5px;padding:3px 8px;cursor:pointer}
+.cutb{margin-inline-start:auto;color:var(--dim)}
 .nosound{margin:0;font-size:13.5px;line-height:1.5;border:1px solid rgba(240,165,64,.45);background:rgba(240,165,64,.1);border-radius:8px;padding:10px 12px}.nosound b{color:var(--accent)}
 
 /* busy, sheets */
@@ -1047,7 +1052,25 @@ Object.assign(GENRES,{
       sh("DOLLY","השופט נשבר","מתקרבים לאט לשופט שמנסה לא לצחוק, ולא מצליח.",1.6),
       sh("ACT","כולם קופצים","השופטים קופצים מהכיסאות ומוחאים כפיים.",1.2),
       sh("SIL","כולם על הבמה","כל המועמדים והשופטים יחד מול האור, ידיים באוויר.",2.4,"group_sil")],[1.8,1.8,1.8,1.8,1.8]),
-    look:{grade:"saturate(1.25) contrast(1.1) brightness(1.04)",tint:"rgba(80,120,255,.12)",vig:.4,grain:.02,flash:true,flicker:false,pal:{bg:"#0c1a4a",fill:"#ffffff",glow:"rgba(90,140,255,.6)",accent:"#ffd34d",bounce:1}}}
+    look:{grade:"saturate(1.25) contrast(1.1) brightness(1.04)",tint:"rgba(80,120,255,.12)",vig:.4,grain:.02,flash:true,flicker:false,pal:{bg:"#0c1a4a",fill:"#ffffff",glow:"rgba(90,140,255,.6)",accent:"#ffd34d",bounce:1}}},
+  /* a trailer about the workshop itself: the kids, the set, the mistakes and the screening */
+  workshop:{name:"סדנאות ופעילות קולנוע",en:"FILM WORKSHOP",cut:true,font:"secular",cues:["epic","drama","sports"],desc:"הם לא ידעו כלום על קולנוע. עד שמישהו נתן להם מצלמה.",
+    defaults:{...BASE_T,t1:"הם לא ידעו כלום על קולנוע",t2:"עד שמישהו נתן להם מצלמה",t3:"הם כתבו, צילמו וערכו",t4:"טעו, צחקו וצילמו שוב",t5:"ועכשיו? הם הבמאים",title:"סדנת קולנוע",release:"ההקרנה בקרוב"},
+    seq:frame([
+      sh("OPEN","הכיתה הריקה","החדר לפני שכולם מגיעים: כיסאות, לוח ושקט.",2.4,"classroom"),
+      sh("INS","הקלאפר","תקריב: הקלאפר נסגר בטריקה. אין קלאפר? מוחאים כף אחת מול המצלמה.",1.4,"clapper"),
+      sh("WS","כולם במעגל","כל הקבוצה יושבת במעגל ומקשיבה.",2.2),
+      sh("CU","הרעיון","קלוז אפ: הפנים של מי שהרגע קיבל רעיון.",1.6),
+      sh("OTS","התסריט","מעבר לכתף: כותבים או מציירים את הסצנה על דף.",1.8,"script"),
+      sh("INS","דרך המסך","תקריב על הטלפון שמצלם, ורואים על המסך את מה שמצולם.",1.6,"phone_film"),
+      sh("LOW","אקשן!","מצלמה נמוכה על הבמאי שמרים יד וצועק אקשן.",1.4),
+      sh("2S","החזרה","שני שחקנים עושים חזרה, ואחד מהם לא מצליח להפסיק לצחוק.",1.6),
+      sh("ACT","טייק שרוף","משהו משתבש באמצע הטייק. הרגע החזק ייבחר אוטומטית.",1.2),
+      sh("HIGH","הסט","מצלמה גבוהה על כל הצוות מסביב למצלמה.",1.8),
+      sh("DOLLY","העריכה","מתקרבים לאט אל מי שעורך בטלפון או במחשב.",1.8,"editing"),
+      sh("POV","ההקרנה","חדר חשוך, והסרט על המסך מול כולם.",2.0,"screening"),
+      sh("SIL","מחיאות כפיים","כל הצוות מול האור של המסך, ידיים באוויר.",2.6,"group_sil")],[2.4,2.4,2.2,2.2,2.6]),
+    look:{grade:"saturate(1.1) contrast(1.08) brightness(1.02)",tint:"rgba(255,170,70,.12)",vig:.5,grain:.04,flash:false,flicker:false,pal:{bg:"#1d140a",fill:"metal",glow:"rgba(240,165,64,.55)",accent:"#f0a540"}}}
 });
 const OLD_V1={action:["שוט רחב של המקום","הגיבור נכנס לפריים","קלוז אפ על הגיבור","ידיים בפעולה","ריצה","רגע האקשן","מבט אל המצלמה","שוט סיום"],horror:["הבית מבחוץ","לבד בחדר","מסדרון חשוך","עיניים מפוחדות","צל עובר","יד על הידית","צעקה","הדבר"]};
 const SOON=[
@@ -1098,7 +1121,7 @@ function saveProjList(l){try{localStorage.setItem(PLS,JSON.stringify(l))}catch(e
 const isSaved=pid=>projList().some(x=>x.pid===pid);
 const isDirty=()=>P&&(!P.savedAt||(P.mod||0)>P.savedAt);
 /* anything worth keeping: a shot, a voice-over, an imported song, or edited titles and credits */
-function worth(p){if(p.shots.some(x=>x.has)||Object.keys(p.vo||{}).length||p.projTrack)return true;const n=newProject(p.genre),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);return Object.keys(n.titles).some(k=>p.titles[k]!==n.titles[k])||!same(p.credits,n.credits)}
+function worth(p){if((p.cut||[]).length||p.shots.some(x=>x.has)||Object.keys(p.vo||{}).length||p.projTrack)return true;const n=newProject(p.genre),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);return Object.keys(n.titles).some(k=>p.titles[k]!==n.titles[k])||!same(p.credits,n.credits)}
 /* until somebody names the project it is called by its genre and date */
 function autoName(p){const b=GENRES[p.genre].name+" · "+new Date().toLocaleDateString("he-IL",{day:"numeric",month:"long"}),used=new Set(projList().filter(x=>x.pid!==p.pid).map(x=>x.group));let n=b,i=2;while(used.has(n))n=b+" ("+i+++")";return n}
 const gone=new Set();let persisted=false;
@@ -1108,7 +1131,7 @@ async function storeProject(group,owner,p=P){if(!p||gone.has(p.pid))return false
   const snap=JSON.parse(JSON.stringify(p));try{await IDB.put("proj:"+snap.pid,snap)}catch(e){p.savedAt=0;return false}
   if(gone.has(snap.pid)){try{await IDB.del("proj:"+snap.pid)}catch(e){}return false}
   const l=projList().filter(x=>x.pid!==snap.pid),th=(snap.shots.find(x=>x.has&&x.thumb)||{}).thumb||null;
-  l.unshift({pid:snap.pid,group,auto:!!snap.auto,owner:snap.owner||null,title:snap.titles.title,genre:snap.genre,savedAt:snap.savedAt,done:snap.shots.filter(x=>x.has).length,total:snap.shots.length,thumb:th});saveProjList(l);return true}
+  l.unshift({pid:snap.pid,group,auto:!!snap.auto,owner:snap.owner||null,title:snap.titles.title,genre:snap.genre,savedAt:snap.savedAt,done:liveShots(snap).filter(x=>x.has).length,total:liveShots(snap).length,thumb:th});saveProjList(l);return true}
 async function deleteProjectFiles(pr){if(!pr)return;await dropExport(pr.pid);for(const sh of pr.shots||[])await delClip(sh.id);for(const k in (pr.vo||{}))await delClip("vo:"+pr.pid+":"+k);if(pr.projTrack&&!inAlbum(pr.projTrack))await delClip("track:"+pr.projTrack)}
 function loadP(){try{const j=JSON.parse(localStorage.getItem(LS)||"null");if(j&&GENRES[j.genre]&&Array.isArray(j.shots))return j}catch(e){}return null}
 const IDB={db:null,
@@ -1136,9 +1159,13 @@ function newProject(gid){const g=GENRES[gid];const stamp=Date.now().toString(36)
 function migrate(old){if(old.v===2)return old;const np=newProject(old.genre);const labels=OLD_V1[old.genre]||[];const newLabels=GENRES[old.genre].seq.filter(x=>x.s).map(x=>x.label);
   labels.forEach((lab,oi)=>{const ni=newLabels.indexOf(lab);if(ni>=0&&old.shots[oi])np.shots[ni]=old.shots[oi]});
   if(old.titles&&old.titles.title)np.titles.title=old.titles.title;return np}
-function segs(){let t=0,si=0;return G().seq.map(it=>{const s={...it,t0:t};if(it.s){s.shot=P.shots[si];s.si=si;si++}t+=it.d;return s})}
+function segs(all){let t=0,si=0;const cut=new Set(P.cut||[]),o=[];G().seq.forEach((it,qi)=>{const off=cut.has(qi),s={...it,t0:t,qi,off};if(it.s){s.shot=P.shots[si];s.si=si;si++}if(!off)t+=it.d;if(all||!off)o.push(s)});return o}
+/* the shots still in the trailer (a removed shot keeps its clip, in case it comes back) */
+function liveShots(p){const cut=new Set(p.cut||[]);let si=0;const o=[];GENRES[p.genre].seq.forEach((it,qi)=>{if(it.s){if(!cut.has(qi))o.push(p.shots[si]);si++}});return o}
+const CUT_KEEP=["title","credits"];
+function cutItem(qi,on){P.cut=(P.cut||[]).filter(x=>x!==qi);if(on){const it=G().seq[qi];if(it.s&&liveShots(P).length<=1){alertBox("צריך להשאיר לפחות שוט אחד.");return}P.cut.push(qi)}saveP();renderShots()}
 const rateOf=s=>clamp(((s.shot&&s.shot.dur||5)-.1)/s.d,1,G().speed||1),srcLen=s=>s.d*rateOf(s);
-const total=()=>G().seq.reduce((a,x)=>a+x.d,0);
+const total=()=>segs().reduce((a,x)=>a+x.d,0);
 const shotSeg=si=>segs().find(s=>s.si===si);
 const cardText=k=>k==="credits"?P.titles.release:(P.titles[k]||"");
 
@@ -1741,6 +1768,7 @@ const ART={
   fun:()=>sky("fn","#2d0b5a","#d81b60","#ffb300")+[[20,40,"#ffd56b"],[60,20,"#00e5ff"],[150,30,"#ff8fb3"],[180,70,"#b2ff59"],[30,110,"#00e5ff"],[170,130,"#ffd56b"],[100,60,"#fff"],[130,90,"#b2ff59"],[70,90,"#ff8fb3"]].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="7" height="12" rx="1" fill="${c}" transform="rotate(${i*37} ${x} ${y})"/>`).join("")+`<path d="M0 266v-30h200v30z" fill="#1b0633"/>`+fig(64,238,1.6,"sing")+fig(100,238,1.8,"run")+fig(140,238,1.6,"sing")+`<g fill="#fff"><circle cx="40" cy="160" r="4"/><circle cx="160" cy="150" r="4"/></g><path d="M44 160v-20l8 4M164 150v-20l8 4" stroke="#fff" stroke-width="2" fill="none"/>`,
   silent:()=>sky("si","#3a3a3a","#8f8f8f","#d8d8d8")+`<circle cx="100" cy="112" r="84" fill="#f0f0f0" opacity=".8"/><path d="M0 266V224h200v42z" fill="#1a1a1a"/>`+fig(58,226,1.9,"run","#101010")+fig(132,226,1.9,"run","#101010")+`<path d="M44 124h30v5H44zM49 104h20v20H49z" fill="#101010"/><path d="M118 124h30v5h-30zM124 112h18v12h-18z" fill="#101010"/><g stroke="#fff" stroke-width="1" opacity=".6"><path d="M28 0v266M151 0v180M153 40v226"/></g><g fill="#000" opacity=".6"><circle cx="40" cy="40" r="2"/><circle cx="170" cy="70" r="1.6"/><circle cx="90" cy="26" r="1.2"/><circle cx="120" cy="60" r="2.2"/></g><path d="M8 8h184v250H8z" fill="none" stroke="#111" stroke-width="5"/>`,
   auditions:()=>sky("au","#0a1440","#1f3fa8","#3b6bff")+`<path d="M100 -20L30 236h140z" fill="#fff3c0" opacity=".35"/><path d="M0 266v-34h200v34z" fill="#2a1206"/><ellipse cx="100" cy="236" rx="62" ry="10" fill="#ffe9a0" opacity=".7"/>`+fig(100,234,2.2,"sing","#080d22")+`<path d="M0 0h30q8 120-14 232H0zM200 0h-30q-8 120 14 232h16z" fill="#8a1230"/><g fill="#ffd34d"><path d="M50 40l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1zM150 64l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/></g>`,
+  workshop:()=>sky("ws","#0d0b14","#2a1a10","#5a3514")+`<path d="M150 0L60 266h140V0z" fill="#ffd27a" opacity=".16"/><rect x="34" y="34" width="132" height="72" fill="#f3e6c8" opacity=".9"/><path d="M0 266v-24h200v24z" fill="#120c08"/><g fill="#0b0805"><path d="M132 232l-14 34h6l12-28 12 28h6l-14-34z"/><rect x="118" y="196" width="40" height="28" rx="3"/><circle cx="160" cy="210" r="9"/><path d="M128 224h16v8h-16z"/></g>`+fig(62,242,1.9,"sing","#0b0805")+fig(96,242,1.6,"stand","#0b0805")+`<g transform="translate(40 150) rotate(-12)"><rect width="46" height="30" fill="#1b1b1b"/><rect y="-9" width="46" height="9" fill="#f3e6c8"/><path d="M6 -9l6 9h6l-6-9zM22 -9l6 9h6l-6-9zM38 -9l6 9h2v-3l-4-6z" fill="#1b1b1b"/></g>`,
   holidays:()=>sky("hd","#06102a","#13265a","#24407e")+stars(26,5)+`<rect x="40" y="196" width="120" height="8" rx="2" fill="#c9a24a"/><rect x="96" y="204" width="8" height="40" fill="#c9a24a"/><rect x="74" y="242" width="52" height="8" rx="3" fill="#c9a24a"/>`+[0,1,2,3,4,5,6,7,8].map(i=>{const x=44+i*14,h=i===4?40:28;return `<rect x="${x-2}" y="${196-h}" width="4" height="${h}" fill="#e9e4d8"/><path d="M${x} ${190-h}q5 7 0 11q-5-4 0-11z" fill="#ffb300"/>`}).join("")+`<circle cx="160" cy="60" r="16" fill="#f3e9c9" opacity=".9"/><circle cx="166" cy="56" r="14" fill="#13265a"/>`,
   girls:()=>sky("gi","#1e1036","#5a2a6a","#d46a8a")+stars(12,11)+`<path d="M10 70Q100 110 190 70" stroke="#fff" opacity=".4" fill="none"/>`+[30,55,80,105,130,155,175].map((x,i)=>`<circle cx="${x}" cy="${(78+Math.sin(i/6*Math.PI)*16).toFixed(1)}" r="3" fill="${["#ffd56b","#ff8fb3","#9fe3ff"][i%3]}"/>`).join("")+`<path d="M0 266V200h200v66z" fill="#140a1e"/>`+fig(70,200,1.5,"stand")+fig(100,200,1.65,"sing")+fig(130,200,1.5,"stand"),
   reality:()=>sky("re","#0b0b0f","#1a1a22","#24242e")+`<rect x="20" y="40" width="160" height="186" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/><path d="M20 60v-20h20M180 60v-20h-20M20 206v20h20M180 206v20h-20" stroke="#fff" stroke-width="3" fill="none"/><circle cx="40" cy="56" r="5" fill="#ff3b30"/><text x="50" y="60" fill="#fff" font-family="IBM Plex Mono,monospace" font-size="11">REC</text><rect x="70" y="160" width="60" height="8" fill="#5a3b8a"/>`+fig(100,206,1.7,"sit"),
@@ -1783,6 +1811,12 @@ const SHOT_ART={
   dance_train:GROUND+pers(36,78,1.05,"f",1)+pers(72,78,1.05,"f",1)+pers(108,78,1.05,"f",1)+'<path class="d" d="M42 42L66 40M78 42L102 40"/><path class="a" d="M28 86H132M124 82l8 4-8 4"/>',
   spin:'<path class="d" d="M0 34q40-10 80 0t80 0M0 58q40-10 80 0t80 0"/>'+pers(80,116,1.9)+'<path class="f" d="M0 90L14 74 62 60 68 66 30 90zM160 90L146 74 98 60 92 66 130 90z"/><path class="a" d="M30 20Q80 2 130 20M122 12l8 8-11 3"/>',
   confetti:GROUND+pers(80,80,.9)+'<path class="d" d="M68 48L54 34M92 48L106 34"/><g class="a"><path d="M30 14l6 4M52 8l2 7M76 10l7-3M104 8l3 6M128 16l6-4M22 38l7-2M136 40l5 5M44 24l5-4M116 26l6 3"/></g><g class="f"><rect x="36" y="28" width="5" height="7" transform="rotate(20 38 31)"/><rect x="64" y="16" width="5" height="7" transform="rotate(-30 66 19)"/><rect x="92" y="18" width="5" height="7" transform="rotate(40 94 21)"/><rect x="120" y="36" width="5" height="7" transform="rotate(-15 122 39)"/><rect x="18" y="54" width="5" height="7" transform="rotate(50 20 57)"/><rect x="140" y="58" width="5" height="7" transform="rotate(25 142 61)"/></g>',
+  classroom:'<path class="d" d="M0 8L36 22H124L160 8M0 86L36 70H124L160 86M36 22V70M124 22V70"/><rect class="f" x="52" y="28" width="56" height="22"/><path class="d" d="M58 36h20M58 42h30"/><g class="f"><path d="M30 80h20v-6H30zM34 80v8M46 80v8"/><path d="M70 76h20v-6H70zM74 76v8M86 76v8"/><path d="M110 80h20v-6h-20zM114 80v8M126 80v8"/></g><circle class="lt" cx="140" cy="38" r="7"/>',
+  clapper:'<path class="d" d="M0 82H160"/><path class="f" d="M44 40h72v38H44z"/><g transform="rotate(-22 44 40)"><path class="f" d="M44 26h72v12H44z"/><path class="k" d="M54 26l8 12h8l-8-12zM78 26l8 12h8l-8-12zM102 26l8 12h6v-4l-6-8z"/></g><path class="k" d="M54 40l-6 6h10l6-6zM78 40l-6 6h10l6-6zM102 40l-6 6h10l6-6z"/><path class="d" d="M52 56h56M52 66h40"/><path class="a" d="M30 18l8 6M28 32h10M126 12l-6 8"/>',
+  script:pers(126,166,3,"k")+'<path class="f" d="M14 30l66-8 6 60-66 8z"/><path class="d" d="M24 40l46-6M26 50l46-6M27 60l30-4M28 70l40-5"/><path class="a" d="M70 66l24-30 5 4-24 30-7 3z"/>',
+  phone_film:GROUND+pers(30,76,.8)+pers(130,76,.8)+'<rect class="f" x="54" y="18" width="54" height="76" rx="6"/><rect class="d" x="59" y="26" width="44" height="54"/>'+pers(81,74,.55,"a")+'<circle class="a" cx="98" cy="31" r="2"/>',
+  editing:'<path class="d" d="M0 84H160"/><path class="f" d="M30 70h100l10 12H20z"/><rect class="f" x="36" y="14" width="88" height="56" rx="3"/><g class="a"><path d="M44 52h18v8H44zM64 52h30v8H64zM96 52h20v8H96z"/><path d="M44 40h40v8H44zM86 40h30v8H86z"/></g><path class="lt" d="M76 18v40" style="stroke-width:2"/>',
+  screening:'<rect class="lt" x="18" y="6" width="124" height="52"/>'+pers(36,98,.95,"k")+pers(66,96,1,"k")+pers(96,98,.95,"k")+pers(126,96,1,"k")+'<path class="a" d="M80 80L60 58M80 80l20-22" style="opacity:.4"/>',
   statue:'<path class="d" d="M0 78H160M22 78V92M138 78V92"/><g transform="translate(80 68) scale(1.15)"><path class="f" d="M-16 0h32v10h-32zM-11 -8h22v8h-22z"/><path class="f" d="M-7 -8l2 -20 -9 -12 4 -3 8 7h4l8 -7 4 3 -9 12 2 20z"/><circle class="lt" cx="0" cy="-43" r="7"/></g><path class="a" d="M50 22l-8-5M46 38H35M110 22l8-5M114 38h11"/>',
   statue_hand:'<path class="d" d="M0 80H160"/><g transform="translate(56 70) scale(1.1)"><path class="f" d="M-16 0h32v10h-32zM-11 -8h22v8h-22z"/><path class="f" d="M-7 -8l2 -20 -9 -12 4 -3 8 7h4l8 -7 4 3 -9 12 2 20z"/><circle class="lt" cx="0" cy="-43" r="7"/></g><path class="f" d="M162 34L118 38 96 40 76 46q-4 3 0 6l18-2-10 8q-1 5 4 4l14-6 18 2 42-2z"/><path class="a dash" d="M150 20H106M112 14l-8 6 8 6"/>',
   villain:pers(80,268,5)+'<path class="k" d="M52 14H108V20H52ZM62 -14H98V14H62Z"/><path class="a" d="M80 46Q72 40 64 45 58 49 52 42M80 46Q88 40 96 45 102 49 108 42"/><path class="a" d="M66 28l10 4M94 28l-10 4"/>',
@@ -1888,23 +1922,26 @@ function renderSaved(){const sl=sorted();if(!sl.length){renderHome();return}show
 
 const ICON_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>';
 function renderShots(){
-  const S=segs(),done=P.shots.filter(s=>s.has).length,f=F();
+  const ed=!!G().cut,S=segs(ed),L=liveShots(P),done=L.filter(s=>s.has).length,f=F();
   $("#shotsTitle").textContent=`${G().name}: ${P.titles.title}`;
-  $("#shotsCount").textContent=`${done}/${P.shots.length} · ${tc(total())}`;
-  $("#shotsMeter").style.width=(done/P.shots.length*100)+"%";
+  $("#shotsCount").textContent=`${done}/${L.length} · ${tc(total())}`;
+  $("#shotsMeter").style.width=(done/L.length*100)+"%";
   const ul=$("#seq"),nt=G().notice;$("#shotsNote").hidden=!nt;if(nt)$("#shotsNote").innerHTML=`<b>${nt[0]}</b> ${nt[1]}`;ul.innerHTML="";
+  if(ed)ul.insertAdjacentHTML("beforeend",'<li class="cutnote">אפשר להסיר שוט או כתובית שלא מתאימים לסדנה, ולהחזיר אותם מתי שרוצים.</li>');
   S.forEach(s=>{const li=document.createElement("li");
+    if(s.off){li.className="it cutoff";li.innerHTML=`<span>הוסר: <b>${esc(s.c?FIELD_LABEL[s.c]+" · "+cardText(s.c):s.label)}</b></span><button class="btn sm">החזרה</button>`;li.querySelector("button").onclick=()=>cutItem(s.qi,false);ul.appendChild(li);return}
     if(s.c){const txt=s.c==="credits"?`${P.titles.release} + קרדיטים`:cardText(s.c);li.className="it card";li.tabIndex=0;
       const ff=s.c==="logo"&&/^trailer lab$/i.test(txt.trim())?'font-family:"Bebas Neue",sans-serif;letter-spacing:.06em;font-size:16px':`font-family:${f.fam};font-weight:${f.w}`;
       li.innerHTML=`<div class="cth" style='${ff}'>${esc(txt)}</div><div class="dim" style="font-size:12.5px">${FIELD_LABEL[s.c]} <span class="mono" style="direction:ltr;display:inline-block">· ${sec(s.d)}</span></div><span class="edit">עריכה</span>`;
-      li.onclick=()=>{cardKey=s.c;setTab("titles")};li.onkeydown=e=>{if(e.key==="Enter")li.onclick()}}
+      li.onclick=()=>{cardKey=s.c;setTab("titles")};li.onkeydown=e=>{if(e.key==="Enter")li.onclick()}
+      if(ed&&!CUT_KEEP.includes(s.c)){const x=document.createElement("button");x.className="cutx";x.textContent="הסרה";x.setAttribute("aria-label","הסרת הכתובית מהטריילר");x.onclick=e=>{e.stopPropagation();cutItem(s.qi,true)};li.classList.add("cutable");li.appendChild(x)}}
     else{const sh=s.shot;li.className="it";
       li.innerHTML=`<div class="th">${sh.has&&sh.thumb?`<img alt="" src="${sh.thumb}">`:`<div class="board">${shotArt(s.art||s.tag)}</div>`}<span class="tag">${s.tag}</span><span class="num">${String(s.si+1).padStart(2,"0")}</span></div>
       <div class="bd"><div class="stype"><span>${esc(s.type)}</span>${TYPE_EN[s.tag]?`<bdi dir="ltr">${TYPE_EN[s.tag]}</bdi>`:""}</div><div class="tt"><b>${esc(s.label)}</b>${sh.has?'<span class="st ok">צולם</span>':'<span class="st no">חסר</span>'}</div>
       <div class="mono dim" style="font-size:11px;direction:ltr;text-align:end">${tc(s.t0)} · ${sec(s.d)}</div>
       <div class="hint">${esc(s.hint)}</div>
-      <div class="acts">${sh.has?`<button class="btn sm" data-a="trim">בחירת קטע</button><button class="btn sm rec" data-a="cam"><i></i>צלם שוב</button>`:`<button class="btn sm rec" data-a="cam"><i></i>צלם</button><button class="btn sm ghost" data-a="file">מהגלריה</button>`}</div></div>`;
-      li.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="cam")Cam.open(s.si);else if(a==="trim")Trim.open(s.si);else pickFile(s.si)});
+      <div class="acts">${sh.has?`<button class="btn sm" data-a="trim">בחירת קטע</button><button class="btn sm rec" data-a="cam"><i></i>צלם שוב</button>`:`<button class="btn sm rec" data-a="cam"><i></i>צלם</button><button class="btn sm ghost" data-a="file">מהגלריה</button>`}${ed?'<button class="btn sm ghost cutb" data-a="cut">הסרה</button>':""}</div></div>`;
+      li.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="cut")cutItem(s.qi,true);else if(a==="cam")Cam.open(s.si);else if(a==="trim")Trim.open(s.si);else pickFile(s.si)});
       li.querySelector(".th").onclick=()=>sh.has?Trim.open(s.si):Cam.open(s.si)}
     ul.appendChild(li)});
 }
@@ -1948,7 +1985,7 @@ function renderTrailer(){libReady.then(()=>{if(tab==="trailer"&&P){loadMusicBuf(
     if(i===selBlk)b.classList.add("sel");lane.appendChild(b)});
   const r=$("#ruler");r.innerHTML="";const step=T>40?10:5;for(let x=0;x<=T;x+=step){const p=x/T*100;r.insertAdjacentHTML("beforeend",`<i style="left:${p}%"></i>${x>0&&x<T-2?`<span style="left:${p}%">${x}s</span>`:""}`)}
   renderMusic();drawWave();
-  const miss=P.shots.filter(s=>!s.has).length;const w=$("#missWarn");w.hidden=!miss;w.textContent=miss?`${miss} שוטים עדיין לא צולמו. הם יופיעו בטריילר כקלאפר.`:"";
+  const miss=liveShots(P).filter(s=>!s.has).length;const w=$("#missWarn");w.hidden=!miss;w.textContent=miss?`${miss} שוטים עדיין לא צולמו. הם יופיעו בטריילר כקלאפר.`:"";
   const m=pickMime(true);$("#fmtChip").textContent=m===null?"N/A":(m.includes("mp4")?"MP4":"WEBM");
   setPlayIcon(false);
   setHead(0);Player.still(0);
@@ -2275,10 +2312,11 @@ $("#saveBtnTop").onclick=saveAndExit;
 
 
 /* ============ SPLASH, MENU, ABOUT ============ */
-const VERSION="6.0";
+const VERSION="6.1";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["6.0","היום",["ז׳אנר חדש: סרט אילם. שחור לבן, 16 פריימים בשנייה, תנועה מהירה, סריטות, לכלוכים וכתוביות של פעם","ז׳אנר חדש: אודישנים (פיילוט), עם קריינות"]],
+  ["6.1","היום",["ז׳אנר חדש: סדנאות ופעילות קולנוע. טריילר על הסדנה עצמה: התסריט, הסט, הטייקים השרופים וההקרנה","בסדנאות ופעילות קולנוע אפשר להסיר שוט או כתובית, ולהחזיר אותם"]],
+  ["6.0","",["ז׳אנר חדש: סרט אילם. שחור לבן, 16 פריימים בשנייה, תנועה מהירה, סריטות, לכלוכים וכתוביות של פעם","ז׳אנר חדש: אודישנים (פיילוט), עם קריינות"]],
   ["5.9","",["סדר חדש בתפריט: \"טריילר חדש\" מיד אחרי הבית, ו\"שמירה ויציאה\" אחרי הטריילר","קליפ כיף נפתח, אחרי קליפ חגים: 13 שוטים, ריקודים וקונפטי"]],
   ["5.8","",["מסך כניסה חדש: \"המשך טריילר\" או \"טריילר חדש\"","מתחילים לצלם בלי לרשום קבוצה. הכול נשמר לבד, ואת השם כותבים בסוף"]],
   ["5.7","",["דף הכותרות נפתח מהמסך, ואחרי שנייה וחצי יורד לבד לכותרת"]],

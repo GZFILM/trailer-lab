@@ -220,5 +220,20 @@
       "file": "music/comedy/3.mp3",
       "name": "Meatball Parade"
     }
+  ],
+  "workshop": [
+    {
+      "file": "music/adventure/1.mp3",
+      "name": "Call to Adventure"
+    },
+    {
+      "file": "music/drama/ad-piano-elegant-theme.mp3",
+      "name": "Piano Elegant Theme",
+      "by": "Arik Deri"
+    },
+    {
+      "file": "music/sports/3.mp3",
+      "name": "Motherlode"
+    }
   ]
 }
