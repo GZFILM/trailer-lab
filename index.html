@@ -308,6 +308,10 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .strip .win{position:absolute;top:4px;bottom:16px;border:2px solid var(--accent);border-radius:5px;background:rgba(240,165,64,.12);cursor:grab}
 .strip .win::before,.strip .win::after{content:"";position:absolute;top:50%;width:6px;height:26px;margin-top:-13px;background:var(--accent);border-radius:2px}
 .strip .win::before{left:-4px}.strip .win::after{right:-4px}
+.strip .win .hd{position:absolute;top:-4px;bottom:-4px;width:30px;z-index:2;cursor:ew-resize;touch-action:none}
+.strip .win .hd.l{left:-16px}.strip .win .hd.r{right:-16px}
+.trimlen{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--dim);margin:0}
+.trimlen b{color:var(--accent)}
 .strip .ph{position:absolute;top:4px;bottom:16px;width:2px;background:#fff;opacity:.85;pointer-events:none}
 .strip .ticks{position:absolute;left:8px;right:8px;bottom:3px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--faint)}
 .io{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -640,7 +644,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
     </div>
     <div class="strip" id="strip">
       <canvas id="graph"></canvas>
-      <div class="win" id="win" role="slider" tabindex="0" aria-label="הקטע שנכנס לטריילר"></div>
+      <div class="win" id="win" role="slider" tabindex="0" aria-label="הקטע שנכנס לטריילר"><i class="hd l" data-h="l" aria-label="קיצור מההתחלה"></i><i class="hd r" data-h="r" aria-label="קיצור מהסוף"></i></div>
       <div class="ph" id="trimPh"></div>
       <div class="ticks" id="ticks"></div>
     </div>
@@ -650,6 +654,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
       <div><span class="eyebrow">DUR</span><b id="ioDur"></b></div>
     </div>
     <p class="note" id="trimNote" style="margin:0"></p>
+    <p class="trimlen"><span id="trimLenTxt"></span><button class="btn sm" id="trimFull" hidden>חזרה לאורך המלא</button></p>
     <div class="row">
       <button class="btn grow" id="trimPlay">נגן את הקטע</button>
       <button class="btn rec grow" id="trimRetake"><i></i>צלם שוב</button>
@@ -1159,9 +1164,10 @@ function newProject(gid){const g=GENRES[gid];const stamp=Date.now().toString(36)
 function migrate(old){if(old.v===2)return old;const np=newProject(old.genre);const labels=OLD_V1[old.genre]||[];const newLabels=GENRES[old.genre].seq.filter(x=>x.s).map(x=>x.label);
   labels.forEach((lab,oi)=>{const ni=newLabels.indexOf(lab);if(ni>=0&&old.shots[oi])np.shots[ni]=old.shots[oi]});
   if(old.titles&&old.titles.title)np.titles.title=old.titles.title;return np}
-function segs(all){let t=0,si=0;const cut=new Set(P.cut||[]),o=[];G().seq.forEach((it,qi)=>{const off=cut.has(qi),s={...it,t0:t,qi,off};if(it.s){s.shot=P.shots[si];s.si=si;si++}if(!off)t+=it.d;if(all||!off)o.push(s)});return o}
+function segs(all){let t=0,si=0;const cut=new Set(P.cut||[]),o=[];G().seq.forEach((it,qi)=>{const off=cut.has(qi),s={...it,t0:t,qi,off};if(it.s){s.shot=P.shots[si];s.si=si;si++;if(s.shot&&s.shot.len)s.d=Math.min(it.d,Math.max(TRIM_MIN,s.shot.len))}if(!off)t+=s.d;if(all||!off)o.push(s)});return o}
 /* the shots still in the trailer (a removed shot keeps its clip, in case it comes back) */
 function liveShots(p){const cut=new Set(p.cut||[]);let si=0;const o=[];GENRES[p.genre].seq.forEach((it,qi)=>{if(it.s){if(!cut.has(qi))o.push(p.shots[si]);si++}});return o}
+const TRIM_MIN=.4;
 const CUT_KEEP=["title","credits"];
 function cutItem(qi,on){P.cut=(P.cut||[]).filter(x=>x!==qi);if(on){const it=G().seq[qi];if(it.s&&liveShots(P).length<=1){alertBox("צריך להשאיר לפחות שוט אחד.");return}P.cut.push(qi)}saveP();renderShots()}
 const rateOf=s=>clamp(((s.shot&&s.shot.dur||5)-.1)/s.d,1,G().speed||1),srcLen=s=>s.d*rateOf(s);
@@ -2227,10 +2233,10 @@ $("#file").onchange=async e=>{const file=e.target.files&&e.target.files[0];e.tar
 
 /* ============ TRIM ============ */
 const Trim={si:0,len:2,D:5,drag:null,
-  async open(si){Player.stop();exitFs();this.si=si;const s=shotSeg(si),sh=s.shot;this.len=srcLen(s);
+  async open(si){Player.stop();exitFs();this.si=si;const s=shotSeg(si),sh=s.shot;this.len=srcLen(s);this.seg=s;this.full=G().seq[s.qi].d;
     $("#trimEyebrow").textContent=`SHOT ${String(si+1).padStart(2,"0")} · ${s.tag} · ${sec(s.d)} בטריילר`;$("#trimTitle").textContent=s.label;
     $("#trim").hidden=false;const v=$("#trimVideo");const u=await clipURL(sh.id);if(v.src!==u)v.src=u;await meta(v);
-    const d=await realDuration(v);if(isFinite(d)&&d>0&&Math.abs(d-sh.dur)>.05)sh.dur=d;this.D=sh.dur;this.len=srcLen(s);v.defaultPlaybackRate=v.playbackRate=rateOf(s);
+    const d=await realDuration(v);if(isFinite(d)&&d>0&&Math.abs(d-sh.dur)>.05)sh.dur=d;this.D=sh.dur;this.len=srcLen(s);this.rate=rateOf(s);this.fullLen=Math.min(this.D,srcLen({...s,d:this.full}));v.defaultPlaybackRate=v.playbackRate=rateOf(s);
     applyMode(sh,this.len);this.ticks();this.draw();await seek(v,sh.start);this.ph(sh.start)},
   shot(){return P.shots[this.si]},
   ticks(){const el=$("#ticks");el.innerHTML="";const n=Math.max(1,Math.round(this.D));for(let i=0;i<=n;i++)el.insertAdjacentHTML("beforeend",`<span>${Math.round(i*this.D/n)}s</span>`)},
@@ -2239,21 +2245,28 @@ const Trim={si:0,len:2,D:5,drag:null,
     for(let i=0;i<n;i++){const h=Math.max(2*dpr,m[i]/mxv*c.height);const cx=(i+.5)/n;x.fillStyle=(cx>=a&&cx<=b)?"#f0a540":"#3d434d";x.fillRect(i*bw+bw*.15,c.height-h,bw*.7,h)}
     const inner=$("#strip").clientWidth-16,win=$("#win");win.style.left=(8+a*inner)+"px";win.style.width=Math.max(12,(b-a)*inner)+"px";
     document.querySelectorAll("#modeSeg button").forEach(bn=>bn.classList.toggle("on",bn.dataset.m===sh.mode));
+    {const d=this.len/(this.rate||1),cut=!!sh.len&&d<this.full-.05;$("#trimLenTxt").innerHTML=cut?`השוט קוצר: <b>${sec(d)}</b> בטריילר, מתוך ${sec(this.full)}`:`גוררים את הקצוות של המסגרת כדי לקצר את השוט. ${sec(this.full)} בטריילר.`;$("#trimFull").hidden=!cut;$("#trimEyebrow").textContent=`SHOT ${String(this.si+1).padStart(2,"0")} · ${this.seg.tag} · ${sec(d)} בטריילר`}
     $("#ioIn").textContent=tc(sh.start);$("#ioOut").textContent=tc(sh.start+this.len);$("#ioDur").textContent=tc(this.len);
     const note=$("#trimNote");note.className="note"+(sh.mode==="motion"&&!sh.flat?" auto":"");
     note.textContent=sh.mode==="motion"?(sh.flat?"לא זוהתה תנועה משמעותית, אז נבחר הקטע מהאמצע.":"האפליקציה בחרה את הקטע עם הכי הרבה תנועה."):sh.mode==="mid"?"נבחר הקטע מהאמצע של השוט.":"בחירה ידנית. גרור את המסגרת כדי לשנות."},
   ph(t){const inner=$("#strip").clientWidth-16;$("#trimPh").style.left=(8+clamp(t/this.D,0,1)*inner)+"px"},
+  /* edge drag: e="l" moves the start and keeps the end, e="r" moves the end */
+  setEdge(e,t){const sh=this.shot(),mn=Math.min(this.fullLen,TRIM_MIN*(this.rate||1)),end=sh.start+this.len;
+    if(e==="l"){const st=clamp(t,Math.max(0,end-this.fullLen),end-mn);sh.start=st;this.len=end-st}else{const en=clamp(t,sh.start+mn,Math.min(this.D,sh.start+this.fullLen));this.len=en-sh.start}
+    const d=this.len/(this.rate||1);if(d>=this.full-.05){delete sh.len;this.len=this.fullLen}else sh.len=+d.toFixed(2);
+    sh.mode="manual";this.draw();const v=$("#trimVideo");v.pause();const at=e==="l"?sh.start:sh.start+this.len;seek(v,at);this.ph(at)},
+  fullLength(){const sh=this.shot();delete sh.len;this.len=this.fullLen;sh.start=clamp(sh.start,0,Math.max(0,this.D-this.len));this.draw();this.ph(sh.start)},
   setStart(t,manual){const sh=this.shot();sh.start=clamp(t,0,Math.max(0,this.D-this.len));if(manual)sh.mode="manual";this.draw();const v=$("#trimVideo");v.pause();seek(v,sh.start);this.ph(sh.start)},
   async play(){const v=$("#trimVideo"),sh=this.shot();await seek(v,sh.start);v.play().catch(()=>{});const end=sh.start+this.len;const f=()=>{this.ph(v.currentTime);if(v.currentTime>=end||v.paused){v.pause();return}requestAnimationFrame(f)};requestAnimationFrame(f)},
   async ok(){const v=$("#trimVideo"),sh=this.shot();v.pause();sh.thumb=await makeThumb(v,sh.start+Math.min(.4,this.len/2));saveP();$("#trim").hidden=true;Player.vids.delete(sh.id);if(tab==="trailer")renderTrailer();else if(tab!=="shots")setTab("shots");else renderShots()}
 };
 $("#modeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const sh=Trim.shot();sh.mode=b.dataset.m;if(sh.mode!=="manual")applyMode(sh,Trim.len);Trim.setStart(sh.start,false)});
 (()=>{const strip=$("#strip"),win=$("#win");const toT=x=>{const r=strip.getBoundingClientRect();return clamp((x-r.left-8)/(r.width-16),0,1)*Trim.D};
-  strip.addEventListener("pointerdown",e=>{strip.setPointerCapture(e.pointerId);const t=toT(e.clientX),sh=Trim.shot();if(e.target===win)Trim.drag={off:t-sh.start};else{Trim.drag={off:Trim.len/2};Trim.setStart(t-Trim.len/2,true)}});
-  strip.addEventListener("pointermove",e=>{if(!Trim.drag)return;Trim.setStart(toT(e.clientX)-Trim.drag.off,true)});
+  strip.addEventListener("pointerdown",e=>{strip.setPointerCapture(e.pointerId);const t=toT(e.clientX),sh=Trim.shot();const h=e.target.dataset&&e.target.dataset.h;if(h)Trim.drag={edge:h};else if(e.target===win)Trim.drag={off:t-sh.start};else{Trim.drag={off:Trim.len/2};Trim.setStart(t-Trim.len/2,true)}});
+  strip.addEventListener("pointermove",e=>{if(!Trim.drag)return;if(Trim.drag.edge){Trim.setEdge(Trim.drag.edge,toT(e.clientX));return}Trim.setStart(toT(e.clientX)-Trim.drag.off,true)});
   strip.addEventListener("pointerup",()=>Trim.drag=null);strip.addEventListener("pointercancel",()=>Trim.drag=null);
   win.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){Trim.setStart(Trim.shot().start+(e.key==="ArrowRight"?.1:-.1),true);e.preventDefault()}})})();
-$("#trimPlay").onclick=()=>Trim.play();
+$("#trimPlay").onclick=()=>Trim.play();$("#trimFull").onclick=()=>Trim.fullLength();
 $("#trimOk").onclick=()=>Trim.ok();
 $("#trimClose").onclick=()=>Trim.ok();
 $("#trimRetake").onclick=()=>{$("#trimVideo").pause();$("#trim").hidden=true;Cam.open(Trim.si)};
@@ -2315,7 +2328,7 @@ $("#saveBtnTop").onclick=saveAndExit;
 const VERSION="6.1";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["6.1","היום",["ז׳אנר חדש: סדנאות ופעילות קולנוע. טריילר על הסדנה עצמה: התסריט, הסט, הטייקים השרופים וההקרנה","בסדנאות ופעילות קולנוע אפשר להסיר שוט או כתובית, ולהחזיר אותם"]],
+  ["6.1","היום",["ז׳אנר חדש: סדנאות ופעילות קולנוע. טריילר על הסדנה עצמה: התסריט, הסט, הטייקים השרופים וההקרנה","בסדנאות ופעילות קולנוע אפשר להסיר שוט או כתובית, ולהחזיר אותם","בחירת הקטע: גוררים את הקצוות של המסגרת כדי לקצר שוט מההתחלה או מהסוף"]],
   ["6.0","",["ז׳אנר חדש: סרט אילם. שחור לבן, 16 פריימים בשנייה, תנועה מהירה, סריטות, לכלוכים וכתוביות של פעם","ז׳אנר חדש: אודישנים (פיילוט), עם קריינות"]],
   ["5.9","",["סדר חדש בתפריט: \"טריילר חדש\" מיד אחרי הבית, ו\"שמירה ויציאה\" אחרי הטריילר","קליפ כיף נפתח, אחרי קליפ חגים: 13 שוטים, ריקודים וקונפטי"]],
   ["5.8","",["מסך כניסה חדש: \"המשך טריילר\" או \"טריילר חדש\"","מתחילים לצלם בלי לרשום קבוצה. הכול נשמר לבד, ואת השם כותבים בסוף"]],
