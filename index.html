@@ -655,7 +655,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
       <div><span class="eyebrow">DUR</span><b id="ioDur"></b></div>
     </div>
     <p class="note" id="trimNote" style="margin:0"></p>
-    <p class="trimlen"><span id="trimLenTxt"></span><button class="btn sm" id="trimFull" hidden>חזרה לאורך המלא</button></p>
+    <p class="trimlen"><span id="trimLenTxt"></span><button class="btn sm" id="trimFull" hidden>חזרה לאורך המקורי</button></p>
     <div class="row">
       <button class="btn grow" id="trimPlay">נגן את הקטע</button>
       <button class="btn rec grow" id="trimRetake"><i></i>צלם שוב</button>
@@ -1026,7 +1026,7 @@ Object.assign(GENRES,{
       sh("SIL","ידיים למעלה","כל החבורה מול האור, ידיים באוויר.",2.4,"group_sil")],[2.0,2.0,1.8,1.2,1.6]),
     look:{grade:"saturate(1.35) contrast(1.08) brightness(1.05)",tint:"rgba(255,80,170,.1)",vig:.3,grain:.02,flash:true,flicker:false,pal:{bg:"#2d0b5a",fill:"#ffffff",glow:"rgba(0,229,255,.5)",accent:"#ffd56b",bounce:1}}},
   /* silent: 4:3 black and white, 16 frames a second, shots run fast like an old hand-cranked film */
-  silent:{name:"סרט אילם",en:"SILENT FILM",silent:true,fps:16,speed:1.5,hits:false,font:"frank",cues:["comedy","chase","musicbox"],desc:"שחור לבן, תנועה מהירה ואף מילה. הפסל נעלם!",
+  silent:{name:"סרט אילם",en:"SILENT FILM",silent:true,fps:16,speed:2,hits:false,font:"frank",cues:["comedy","chase","musicbox"],desc:"שחור לבן, תנועה מהירה ואף מילה. הפסל נעלם!",
     defaults:{...BASE_T,t1:"הנבל זומם מזימה",t2:"אבוי! הפסל נעלם!",t3:"אחריו!",t4:"אך הגורל חשב אחרת...",t5:"והפסל? לא זז.",title:"שוד הפסל הקטן",release:"סוף"},
     seq:frame([
       sh("OPEN","הפסל","פסל קטן לבדו על שולחן: בובה, גביע או משהו מפלסטלינה. המצלמה לא זזה.",2.2,"statue"),
@@ -1080,6 +1080,7 @@ Object.assign(GENRES,{
     look:{grade:"saturate(1.1) contrast(1.08) brightness(1.02)",tint:"rgba(255,170,70,.12)",vig:.5,grain:.04,flash:false,flicker:false,pal:{bg:"#1d140a",fill:"metal",glow:"rgba(240,165,64,.55)",accent:"#f0a540"}}}
 });
 const OLD_V1={action:["שוט רחב של המקום","הגיבור נכנס לפריים","קלוז אפ על הגיבור","ידיים בפעולה","ריצה","רגע האקשן","מבט אל המצלמה","שוט סיום"],horror:["הבית מבחוץ","לבד בחדר","מסדרון חשוך","עיניים מפוחדות","צל עובר","יד על הידית","צעקה","הדבר"]};
+Object.values(GENRES).forEach(g=>{if(!g.speed)g.seq.forEach(x=>{if(x.s)x.d=+(x.d*1.25+.5).toFixed(1)})});
 const SOON=[
   ["boys","סרט בנים","חבורה, בית על העץ וקיץ אחד שלא שוכחים."],
   ["girls","סרט בנות","חברות, סוד משותף ומסיבה שאסור לפספס."],
@@ -1166,13 +1167,14 @@ function newProject(gid){const g=GENRES[gid];const stamp=Date.now().toString(36)
 function migrate(old){if(old.v===2)return old;const np=newProject(old.genre);const labels=OLD_V1[old.genre]||[];const newLabels=GENRES[old.genre].seq.filter(x=>x.s).map(x=>x.label);
   labels.forEach((lab,oi)=>{const ni=newLabels.indexOf(lab);if(ni>=0&&old.shots[oi])np.shots[ni]=old.shots[oi]});
   if(old.titles&&old.titles.title)np.titles.title=old.titles.title;return np}
-function segs(all){let t=0,si=0;const cut=new Set(P.cut||[]),o=[];G().seq.forEach((it,qi)=>{const off=cut.has(qi),s={...it,t0:t,qi,off};if(it.s){s.shot=P.shots[si];s.si=si;si++;if(s.shot&&s.shot.len)s.d=Math.min(it.d,Math.max(TRIM_MIN,s.shot.len))}if(!off)t+=s.d;if(all||!off)o.push(s)});return o}
+function segs(all){let t=0,si=0;const cut=new Set(P.cut||[]),o=[];G().seq.forEach((it,qi)=>{const off=cut.has(qi),s={...it,t0:t,qi,off};if(it.s){s.shot=P.shots[si];s.si=si;si++;if(s.shot)s.d=Math.min(maxD(s.shot),Math.max(TRIM_MIN,s.shot.len||it.d))}if(!off)t+=s.d;if(all||!off)o.push(s)});return o}
 /* the shots still in the trailer (a removed shot keeps its clip, in case it comes back) */
 function liveShots(p){const cut=new Set(p.cut||[]);let si=0;const o=[];GENRES[p.genre].seq.forEach((it,qi)=>{if(it.s){if(!cut.has(qi))o.push(p.shots[si]);si++}});return o}
-const TRIM_MIN=.4;
+const TRIM_MIN=.4,SHOT_MAX=5;
+const maxD=sh=>Math.max(TRIM_MIN,Math.min(SHOT_MAX,sh.has&&sh.dur||SHOT_MAX)/(G().speed||1));
 const CUT_KEEP=["title","credits"];
 function cutItem(qi,on){P.cut=(P.cut||[]).filter(x=>x!==qi);if(on){const it=G().seq[qi];if(it.s&&liveShots(P).length<=1){alertBox("צריך להשאיר לפחות שוט אחד.");return}P.cut.push(qi)}saveP();renderShots()}
-const rateOf=s=>clamp(((s.shot&&s.shot.dur||5)-.1)/s.d,1,G().speed||1),srcLen=s=>s.d*rateOf(s);
+const rateOf=s=>G().speed||1,srcLen=s=>s.d*rateOf(s);
 const total=()=>segs().reduce((a,x)=>a+x.d,0);
 const shotSeg=si=>segs().find(s=>s.si===si);
 const cardText=k=>k==="credits"?P.titles.release:(P.titles[k]||"");
@@ -1590,8 +1592,11 @@ const CUELIB={
   space:{name:"חלל · ארפג׳יו מהדהד",fn:cueSpace}
 };
 function cueFile(X,A,at,buf){
-  const src=X.ac.createBufferSource();src.buffer=buf;const g=X.ac.createGain();const dk=X.ac.createGain();src.connect(g);g.connect(dk);dk.connect(X.bus);(X.vo||[]).forEach(e=>{dk.gain.setTargetAtTime(.32,at(e.s-.1),.04);dk.gain.setTargetAtTime(1,at(e.e+.05),.22)});
-  const off=clamp(P.music.offset||0,0,Math.max(0,buf.duration-1));g.gain.setValueAtTime(.0001,at(0));g.gain.exponentialRampToValueAtTime(.9,at(.5));const end=Math.min(A.T,buf.duration-off),fl=Math.min(3.5,Math.max(1.2,end*.08)),fs=Math.max(.6,end-fl);g.gain.setValueAtTime(.9,at(fs));g.gain.exponentialRampToValueAtTime(.12,at(fs+fl*.7));g.gain.linearRampToValueAtTime(0,at(end));const st=Math.max(X.t0,X.ac.currentTime+(X.off?0:.3));src.start(st,off+(st-X.t0));src.stop(at(end)+.05);
+  const g=X.ac.createGain();const dk=X.ac.createGain();g.connect(dk);dk.connect(X.bus);(X.vo||[]).forEach(e=>{dk.gain.setTargetAtTime(.32,at(e.s-.1),.04);dk.gain.setTargetAtTime(1,at(e.e+.05),.22)});
+  const off=clamp(P.music.offset||0,0,Math.max(0,buf.duration-1));g.gain.setValueAtTime(.0001,at(0));g.gain.exponentialRampToValueAtTime(.9,at(.5));const L=buf.duration-off,again=L>10&&A.T>L-.1,end=again?A.T:Math.min(A.T,L),fl=Math.min(3.5,Math.max(1.2,end*.08)),fs=Math.max(.6,end-fl);g.gain.setValueAtTime(.9,at(fs));g.gain.exponentialRampToValueAtTime(.12,at(fs+fl*.7));g.gain.linearRampToValueAtTime(0,at(end));const st=Math.max(X.t0,X.ac.currentTime+(X.off?0:.3));
+  for(let p=0,XF=2;p<end-.1;p+=L-XF){const a=at(p),z=at(Math.min(end,p+L));if(z>st){const src=X.ac.createBufferSource(),pg=X.ac.createGain(),from=Math.max(st,a);src.buffer=buf;src.connect(pg);pg.connect(g);
+    if(p>0){pg.gain.setValueAtTime(0,from);pg.gain.linearRampToValueAtTime(1,from+XF)}if(p+L<end){pg.gain.setValueAtTime(1,z-XF);pg.gain.linearRampToValueAtTime(0,z)}
+    src.start(from,off+(from-a));src.stop(z+.05)}if(!again)break}
   A.C.forEach(c=>boom(X,at(c.t0),.45));boom(X,at(A.tT),.8)
 }
 /* built-in library: 3 tracks per genre, listed in music/library.json next to the app */
@@ -1718,7 +1723,7 @@ const Player={cv:null,ctx:null,vids:new Map(),run:null,
   init(cv){this.cv=cv;this.ctx=cv.getContext("2d")},
   vid(id){let v=this.vids.get(id);if(!v){v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";this.vids.set(id,v)}return v},
   async prepShot(sh){if(!sh.has)return null;const u=await clipURL(sh.id);if(!u)return null;const v=this.vid(sh.id);if(v.dataset.u!==u){v.src=u;v.dataset.u=u}await meta(v);return v},
-  async prep(){for(const s of segs()){if(!s.shot)continue;const sh=s.shot;sh.start=clamp(sh.start||0,0,Math.max(0,(sh.dur||5)-srcLen(s)));const v=await this.prepShot(sh);if(v)await seek(v,sh.start)}},
+  async prep(){for(const s of segs()){if(!s.shot)continue;const sh=s.shot;if(sh.has&&sh.mode!=="manual")applyMode(sh,srcLen(s));sh.start=clamp(sh.start||0,0,Math.max(0,(sh.dur||5)-srcLen(s)));const v=await this.prepShot(sh);if(v)await seek(v,sh.start)}},
   segAt(S,t){for(let i=S.length-1;i>=0;i--)if(t>=S[i].t0)return i;return 0},
   async still(t){const S=segs(),s=S[this.segAt(S,t)];let v=null;if(s.shot&&s.shot.has){v=await this.prepShot(s.shot);if(v)await seek(v,(s.shot.start||0)+clamp(t-s.t0,0,s.d)*rateOf(s))}await fontsReady;STILL=true;drawSeg(this.ctx,s,t-s.t0,v);STILL=false},
   stop(){if(this.run)this.run.stop()},
@@ -1742,8 +1747,9 @@ const Player={cv:null,ctx:null,vids:new Map(),run:null,
         if(t>=T){const L=S[S.length-1];drawSeg(ctx,L,L.d-.001,null);put();onTime&&onTime(T,T);end(true);return}
         if(t<from){if(from<=0){ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);put(record&&t<-.15?record.cover:null)}id=requestAnimationFrame(loop);return}
         const i=this.segAt(S,t),s=S[i];
-        if(i!==cur){if(curV)curV.pause();curV=null;if(s.shot&&s.shot.has){curV=this.vids.get(s.shot.id)||null;if(curV){curV.playbackRate=rateOf(s);curV.play().catch(()=>{})}}cur=i;fk=-1}
+        if(i!==cur){if(curV)curV.pause();curV=null;if(s.shot&&s.shot.has){curV=this.vids.get(s.shot.id)||null;if(curV){curV.defaultPlaybackRate=curV.playbackRate=rateOf(s);curV.play().catch(()=>{})}}cur=i;fk=-1}
         if(G().fps){const k=Math.floor(t*G().fps);if(k===fk){put();onTime&&onTime(t,T);id=requestAnimationFrame(loop);return}fk=k}
+        if(curV&&rateOf(s)>1&&t-s.t0>.2){const q=rateOf(s),late=(s.shot.start||0)+(t-s.t0)*q-curV.currentTime,w=late>.15?q*1.5:q;if(curV.playbackRate!==w)curV.playbackRate=w}
         drawSeg(ctx,s,t-s.t0,curV);put();onTime&&onTime(t,T);id=requestAnimationFrame(loop)};
       id=requestAnimationFrame(loop);
     });
@@ -2051,7 +2057,7 @@ function askDeleteTrack(t){info("למחוק מהאלבום?",`<p>השיר <b>${e
     if(curTrack()===t.id){P.projTrack=t.id;P.music.projName=t.name}else{await delClip("track:"+t.id);bufs.delete(t.id)}saveP();renderMusic()}}
 function drawWave(){const c=$("#wave"),r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.max(10,r.width*dpr);c.height=Math.max(10,r.height*dpr);const x=c.getContext("2d"),S=segs(),T=total();x.clearRect(0,0,c.width,c.height);x.fillStyle="rgba(58,168,148,.85)";
   const n=Math.floor(c.width/3);
-  if((curTrack()||curBuiltin())&&musicBuf){const d=musicBuf.getChannelData(0),sr=musicBuf.sampleRate,off=(P.music.offset||0)*sr,span=T*sr/n;for(let i=0;i<n;i++){let mxv=0;const a=Math.floor(off+i*span),b=Math.min(d.length,a+span);for(let k=a;k<b;k+=64)mxv=Math.max(mxv,Math.abs(d[k]||0));const h=Math.max(1,mxv*c.height*.9);x.fillRect(i*3,(c.height-h)/2,2,h)}return}
+  if((curTrack()||curBuiltin())&&musicBuf){const d=musicBuf.getChannelData(0),sr=musicBuf.sampleRate,off=(P.music.offset||0)*sr,span=T*sr/n;for(let i=0;i<n;i++){let mxv=0;const a=Math.floor(off+(i*span)%Math.max(1,d.length-off)),b=Math.min(d.length,a+span);for(let k=a;k<b;k+=64)mxv=Math.max(mxv,Math.abs(d[k]||0));const h=Math.max(1,mxv*c.height*.9);x.fillRect(i*3,(c.height-h)/2,2,h)}return}
   if(!(curTrack()||curBuiltin())||!musicBuf){x.fillStyle="rgba(58,168,148,.35)";x.fillRect(0,c.height/2-1,c.width,2);if(P.music.hits!==false){x.fillStyle="rgba(58,168,148,.9)";S.filter(s=>s.c&&/^t\d$|^title$/.test(s.c)).forEach(s=>{const px=s.t0/T*c.width;x.fillRect(px-6,c.height*.25,12,c.height*.5)})}return}
   for(let i=0;i<n;i++){const t=i/n*T;let e=.25+.15*Math.sin(i*.7)*Math.sin(i*.13);S.forEach(s=>{if(s.c&&s.c!=="logo"&&s.c!=="filmby"){const d=t-s.t0;if(d>=0&&d<1.2)e+=.7*(1-d/1.2)}});e=clamp(e*(.6+.4*Math.abs(Math.sin(i*1.7))),.05,1);const h=e*c.height*.9;x.fillRect(i*3,(c.height-h)/2,2,h)}}
 let headT=0;
@@ -2238,7 +2244,7 @@ const Trim={si:0,len:2,D:5,drag:null,
   async open(si){Player.stop();exitFs();this.si=si;const s=shotSeg(si),sh=s.shot;this.len=srcLen(s);this.seg=s;this.full=G().seq[s.qi].d;
     $("#trimEyebrow").textContent=`SHOT ${String(si+1).padStart(2,"0")} · ${s.tag} · ${sec(s.d)} בטריילר`;$("#trimTitle").textContent=s.label;
     $("#trim").hidden=false;const v=$("#trimVideo");const u=await clipURL(sh.id);if(v.src!==u)v.src=u;await meta(v);
-    const d=await realDuration(v);if(isFinite(d)&&d>0&&Math.abs(d-sh.dur)>.05)sh.dur=d;this.D=sh.dur;this.len=srcLen(s);this.rate=rateOf(s);this.fullLen=Math.min(this.D,srcLen({...s,d:this.full}));v.defaultPlaybackRate=v.playbackRate=rateOf(s);
+    const d=await realDuration(v);if(isFinite(d)&&d>0&&Math.abs(d-sh.dur)>.05)sh.dur=d;this.D=sh.dur;this.len=srcLen(s);this.rate=rateOf(s);this.full=Math.min(this.full,maxD(sh));this.fullLen=this.full*this.rate;this.maxLen=Math.min(this.D,maxD(sh)*this.rate);this.len=Math.min(this.len,this.maxLen);v.defaultPlaybackRate=v.playbackRate=rateOf(s);
     applyMode(sh,this.len);this.ticks();this.draw();await seek(v,sh.start);this.ph(sh.start)},
   shot(){return P.shots[this.si]},
   ticks(){const el=$("#ticks");el.innerHTML="";const n=Math.max(1,Math.round(this.D));for(let i=0;i<=n;i++)el.insertAdjacentHTML("beforeend",`<span>${Math.round(i*this.D/n)}s</span>`)},
@@ -2247,15 +2253,15 @@ const Trim={si:0,len:2,D:5,drag:null,
     for(let i=0;i<n;i++){const h=Math.max(2*dpr,m[i]/mxv*c.height);const cx=(i+.5)/n;x.fillStyle=(cx>=a&&cx<=b)?"#f0a540":"#3d434d";x.fillRect(i*bw+bw*.15,c.height-h,bw*.7,h)}
     const inner=$("#strip").clientWidth-16,win=$("#win");win.style.left=(8+a*inner)+"px";win.style.width=Math.max(12,(b-a)*inner)+"px";
     document.querySelectorAll("#modeSeg button").forEach(bn=>bn.classList.toggle("on",bn.dataset.m===sh.mode));
-    {const d=this.len/(this.rate||1),cut=!!sh.len&&d<this.full-.05;$("#trimLenTxt").innerHTML=cut?`השוט קוצר: <b>${sec(d)}</b> בטריילר, מתוך ${sec(this.full)}`:`גוררים את הקצוות של המסגרת כדי לקצר את השוט. ${sec(this.full)} בטריילר.`;$("#trimFull").hidden=!cut;$("#trimEyebrow").textContent=`SHOT ${String(this.si+1).padStart(2,"0")} · ${this.seg.tag} · ${sec(d)} בטריילר`}
+    {const d=this.len/(this.rate||1),cut=!!sh.len&&Math.abs(d-this.full)>=.05,most=sec(maxD(sh));$("#trimLenTxt").innerHTML=cut?`השוט ${d<this.full?"קוצר":"הוארך"}: <b>${sec(d)}</b> בטריילר, במקום ${sec(this.full)}`:`גוררים את הקצוות של המסגרת כדי לקצר או להאריך, עד ${most}.`;$("#trimFull").hidden=!cut;$("#trimEyebrow").textContent=`SHOT ${String(this.si+1).padStart(2,"0")} · ${this.seg.tag} · ${sec(d)} בטריילר`}
     $("#ioIn").textContent=tc(sh.start);$("#ioOut").textContent=tc(sh.start+this.len);$("#ioDur").textContent=tc(this.len);
     const note=$("#trimNote");note.className="note"+(sh.mode==="motion"&&!sh.flat?" auto":"");
     note.textContent=sh.mode==="motion"?(sh.flat?"לא זוהתה תנועה משמעותית, אז נבחר הקטע מהאמצע.":"האפליקציה בחרה את הקטע עם הכי הרבה תנועה."):sh.mode==="mid"?"נבחר הקטע מהאמצע של השוט.":"בחירה ידנית. גרור את המסגרת כדי לשנות."},
   ph(t){const inner=$("#strip").clientWidth-16;$("#trimPh").style.left=(8+clamp(t/this.D,0,1)*inner)+"px"},
   /* edge drag: e="l" moves the start and keeps the end, e="r" moves the end */
-  setEdge(e,t){const sh=this.shot(),mn=Math.min(this.fullLen,TRIM_MIN*(this.rate||1)),end=sh.start+this.len;
-    if(e==="l"){const st=clamp(t,Math.max(0,end-this.fullLen),end-mn);sh.start=st;this.len=end-st}else{const en=clamp(t,sh.start+mn,Math.min(this.D,sh.start+this.fullLen));this.len=en-sh.start}
-    const d=this.len/(this.rate||1);if(d>=this.full-.05){delete sh.len;this.len=this.fullLen}else sh.len=+d.toFixed(2);
+  setEdge(e,t){const sh=this.shot(),mn=Math.min(this.maxLen,TRIM_MIN*(this.rate||1)),end=sh.start+this.len;
+    if(e==="l"){const st=clamp(t,Math.max(0,end-this.maxLen),end-mn);sh.start=st;this.len=end-st}else{const en=clamp(t,sh.start+mn,Math.min(this.D,sh.start+this.maxLen));this.len=en-sh.start}
+    const d=this.len/(this.rate||1);if(Math.abs(d-this.full)<.05)delete sh.len;else sh.len=+d.toFixed(2);
     sh.mode="manual";this.draw();const v=$("#trimVideo");v.pause();const at=e==="l"?sh.start:sh.start+this.len;seek(v,at);this.ph(at)},
   fullLength(){const sh=this.shot();delete sh.len;this.len=this.fullLen;sh.start=clamp(sh.start,0,Math.max(0,this.D-this.len));this.draw();this.ph(sh.start)},
   setStart(t,manual){const sh=this.shot();sh.start=clamp(t,0,Math.max(0,this.D-this.len));if(manual)sh.mode="manual";this.draw();const v=$("#trimVideo");v.pause();seek(v,sh.start);this.ph(sh.start)},
@@ -2330,7 +2336,7 @@ $("#saveBtnTop").onclick=saveAndExit;
 const VERSION="6.3";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["6.3","היום",["כפתור חדש בתפריט: עדכון האפליקציה. לוחצים, והגרסה החדשה יורדת לבד"]],
+  ["6.3","היום",["כפתור חדש בתפריט: עדכון האפליקציה. לוחצים, והגרסה החדשה יורדת לבד","השוטים בטריילר ארוכים יותר","בחירת הקטע: גוררים את הקצוות כדי לקצר או להאריך שוט, עד 5 שניות","סרט אילם: הילוך מהיר פי 2"]],
   ["6.2","",["עבודה בלי אינטרנט: גם המוזיקה והפונטים נשמרים במכשיר. בתחתית התפריט כתוב אם המכשיר מוכן","האפליקציה נפתחת גם כשיש Wi-Fi בלי אינטרנט"]],
   ["6.1","",["ז׳אנר חדש: סדנאות ופעילות קולנוע. טריילר על הסדנה עצמה: התסריט, הסט, הטייקים השרופים וההקרנה","בסדנאות ופעילות קולנוע אפשר להסיר שוט או כתובית, ולהחזיר אותם","בחירת הקטע: גוררים את הקצוות של המסגרת כדי לקצר שוט מההתחלה או מהסוף"]],
   ["6.0","",["ז׳אנר חדש: סרט אילם. שחור לבן, 16 פריימים בשנייה, תנועה מהירה, סריטות, לכלוכים וכתוביות של פעם","ז׳אנר חדש: אודישנים (פיילוט), עם קריינות"]],
