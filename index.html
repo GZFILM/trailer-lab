@@ -33,7 +33,7 @@
 <title>Trailer Lab · טריילר לאב: מצלמים טריילר בטלפון</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Bellefair&family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Karantina:wght@400;700&family=Rubik:wght@800;900&family=Secular+One&family=Suez+One&display=swap">
+<link rel="stylesheet" id="gfonts" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Bellefair&family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Karantina:wght@400;700&family=Rubik:wght@800;900&family=Secular+One&family=Suez+One&display=swap">
 <style>
 /* Layout: editing-suite shell. Top bar, one working view, bottom tab bar. Camera, trim and full-screen monitor open as overlays. */
 :root{
@@ -319,6 +319,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .io b{font-family:var(--mono);font-size:15px;font-weight:500;direction:ltr;text-align:end}
 .note{font-size:12.5px;color:var(--dim)}
 .note.auto{color:#9fe2d4}
+#offLbl.ok{color:#9fe2d4}
 .seq .cutnote{list-style:none;font-size:13px;color:var(--dim);padding:2px 4px}
 .seq .it.cutoff{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;opacity:.6;border-style:dashed;font-size:13px}
 .seq .it.card.cutable{grid-template-columns:auto 1fr auto auto}
@@ -711,7 +712,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
     <button data-go="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>מה חדש<small>עדכוני גרסה</small></span></button>
     <button data-go="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>אודות</span></button>
   </nav>
-  <div class="df">© כל הזכויות שמורות · <span>G.Z MOTION LAB</span><br>גרסה <span id="verLbl"></span></div>
+  <div class="df">© כל הזכויות שמורות · <span>G.Z MOTION LAB</span><br>גרסה <span id="verLbl"></span><br><span id="offLbl" role="status"></span></div>
 </aside>
 
 <div class="busy" id="infoSheet" hidden>
@@ -1107,7 +1108,7 @@ const mmss=s=>{s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart
 const tc=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=Math.floor(s%60),f=Math.floor((s%1)*30);return [m,x,f].map(n=>String(n).padStart(2,"0")).join(":")};
 const sec=s=>s.toFixed(1)+"s";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fontsReady=(async()=>{try{await Promise.race([Promise.all(['400 40px "Secular One"','900 40px "Frank Ruhl Libre"','400 40px "Suez One"','700 40px Karantina','900 40px Rubik','400 40px Bellefair','400 40px Anton','400 40px Heebo','500 40px Heebo','700 40px Heebo','500 40px "IBM Plex Mono"','400 40px "Bebas Neue"'].map(f=>document.fonts.load(f,"אבג ABC 012"))),new Promise(r=>setTimeout(r,4000))])}catch(e){}})();
+const fontsReady=(async()=>{try{const gf=document.getElementById("gfonts");if(gf&&gf.media!=="all")await Promise.race([new Promise(r=>{gf.addEventListener("load",r);gf.addEventListener("error",r)}),new Promise(r=>setTimeout(r,4000))]);await Promise.race([Promise.all(['400 40px "Secular One"','900 40px "Frank Ruhl Libre"','400 40px "Suez One"','700 40px Karantina','900 40px Rubik','400 40px Bellefair','400 40px Anton','400 40px Heebo','500 40px Heebo','700 40px Heebo','500 40px "IBM Plex Mono"','400 40px "Bebas Neue"'].map(f=>document.fonts.load(f,"אבג ABC 012"))),new Promise(r=>setTimeout(r,4000))])}catch(e){}})();
 function meta(v){return new Promise(res=>{if(v.readyState>=2)return res();const done=()=>{v.removeEventListener("loadeddata",done);res()};v.addEventListener("loadeddata",done);setTimeout(done,5000)})}
 function seek(v,t){return new Promise(res=>{t=Math.max(0,t);if(Math.abs(v.currentTime-t)<.015&&v.readyState>=2)return res();let ok=false;const done=()=>{if(ok)return;ok=true;v.removeEventListener("seeked",done);res()};v.addEventListener("seeked",done);try{v.currentTime=t}catch(e){done()}setTimeout(done,2000)})}
 async function realDuration(v){if(isFinite(v.duration)&&v.duration>0)return v.duration;return new Promise(res=>{const f=()=>{if(isFinite(v.duration)){v.removeEventListener("durationchange",f);v.currentTime=0;res(v.duration)}};v.addEventListener("durationchange",f);v.currentTime=1e7;setTimeout(()=>res(isFinite(v.duration)?v.duration:5),3000)})}
@@ -2325,10 +2326,11 @@ $("#saveBtnTop").onclick=saveAndExit;
 
 
 /* ============ SPLASH, MENU, ABOUT ============ */
-const VERSION="6.1";
+const VERSION="6.2";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["6.1","היום",["ז׳אנר חדש: סדנאות ופעילות קולנוע. טריילר על הסדנה עצמה: התסריט, הסט, הטייקים השרופים וההקרנה","בסדנאות ופעילות קולנוע אפשר להסיר שוט או כתובית, ולהחזיר אותם","בחירת הקטע: גוררים את הקצוות של המסגרת כדי לקצר שוט מההתחלה או מהסוף"]],
+  ["6.2","היום",["עבודה בלי אינטרנט: גם המוזיקה והפונטים נשמרים במכשיר. בתחתית התפריט כתוב אם המכשיר מוכן","האפליקציה נפתחת גם כשיש Wi-Fi בלי אינטרנט"]],
+  ["6.1","",["ז׳אנר חדש: סדנאות ופעילות קולנוע. טריילר על הסדנה עצמה: התסריט, הסט, הטייקים השרופים וההקרנה","בסדנאות ופעילות קולנוע אפשר להסיר שוט או כתובית, ולהחזיר אותם","בחירת הקטע: גוררים את הקצוות של המסגרת כדי לקצר שוט מההתחלה או מהסוף"]],
   ["6.0","",["ז׳אנר חדש: סרט אילם. שחור לבן, 16 פריימים בשנייה, תנועה מהירה, סריטות, לכלוכים וכתוביות של פעם","ז׳אנר חדש: אודישנים (פיילוט), עם קריינות"]],
   ["5.9","",["סדר חדש בתפריט: \"טריילר חדש\" מיד אחרי הבית, ו\"שמירה ויציאה\" אחרי הטריילר","קליפ כיף נפתח, אחרי קליפ חגים: 13 שוטים, ריקודים וקונפטי"]],
   ["5.8","",["מסך כניסה חדש: \"המשך טריילר\" או \"טריילר חדש\"","מתחילים לצלם בלי לרשום קבוצה. הכול נשמר לבד, ואת השם כותבים בסוף"]],
@@ -2379,6 +2381,25 @@ $("#menuBtn").onclick=()=>menu(true);$("#scrim").onclick=()=>menu(false);
 addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);$("#infoSheet").hidden=true}});
 function info(title,html){$("#infoTitle").textContent=title;$("#infoBody").innerHTML=html;$("#infoSheet").hidden=false}
 $("#infoClose").onclick=()=>{$("#infoSheet").hidden=true};
+/* keep everything on the device: the app, the fonts and (in the installed app) the music. The menu shows the state */
+let offBusy=false;
+async function offlineReady(){if(offBusy||!("caches" in window))return;offBusy=true;const L=$("#offLbl");
+  const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),ms))]);
+  const keep=async(c,u)=>{if(await c.match(u,{ignoreVary:true}))return true;try{const r=await wait(fetch(u),60000);if(r.status!==200)return false;await c.put(u,r);return true}catch(e){return false}};
+  try{
+    L.textContent="מכין עבודה בלי אינטרנט…";
+    await wait(navigator.serviceWorker.ready,30000);
+    const fc=await caches.open("trailerlab-fonts"),href=$("#gfonts").href;let fonts=await keep(fc,href);
+    if(fonts){const css=await(await fc.match(href,{ignoreVary:true})).text();
+      for(const m of css.matchAll(/\/\* (\S+) \*\/[^}]*?url\(([^)]+)\)/g))if(/^(hebrew|latin)$/.test(m[1])&&!await keep(fc,m[2]))fonts=false}
+    await libReady;const files=[...new Set(Object.values(LIB).flat().map(x=>x.file))],mc=await caches.open("trailerlab-music");
+    let n=0;const app=standalone();
+    for(const f of files){if(app?await keep(mc,f):await mc.match(f))n++;if(app)L.textContent=`מוריד מוזיקה לעבודה בלי אינטרנט: ${n}/${files.length}`}
+    const all=files.length&&n===files.length;
+    L.textContent=!fonts||(app&&!all)?"ההכנה לעבודה בלי אינטרנט לא הושלמה. התחברו לאינטרנט ופתחו שוב.":all?"✓ מוכן לעבודה בלי אינטרנט":"✓ נפתח בלי אינטרנט. המוזיקה יורדת כשפותחים מהאייקון";
+    L.classList.toggle("ok",fonts&&(all||!app));
+  }catch(e){L.textContent="ההכנה לעבודה בלי אינטרנט לא הושלמה. התחברו לאינטרנט ופתחו שוב."}
+  offBusy=false}
 let installEvt=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 function copyLink(btn){const done=()=>{btn.textContent="הקישור הועתק"};try{navigator.clipboard.writeText(APP_URL).then(done,()=>{})}catch(e){}}
@@ -2402,7 +2423,7 @@ $("#drawer nav").addEventListener("click",async e=>{const b=e.target.closest("bu
     <p style="font-size:13px">מוזיקה: Kevin MacLeod (<span style="direction:ltr;display:inline-block">incompetech.com</span>)<br><span style="direction:ltr;display:inline-block">Licensed under Creative Commons: By Attribution 4.0</span><br><a href="music/CREDITS.md" target="_blank" rel="noopener" style="color:var(--accent)">רשימת כל הקטעים</a></p>
     <p style="color:var(--faint)">גרסה ${VERSION}<br>© כל הזכויות שמורות · <span style="direction:ltr;display:inline-block">G.Z MOTION LAB</span></p>`);return}
 });
-if("serviceWorker" in navigator&&/github\.io$|^localhost$/.test(location.hostname)){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+if("serviceWorker" in navigator&&/github\.io$|^localhost$/.test(location.hostname)){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});offlineReady()});addEventListener("online",offlineReady)}
 Player.init($("#screen"));
 (async()=>{const old=loadP();P=old?migrate(old):null;if(P&&!P.pid)P.pid="p"+Date.now().toString(36);
   if(P){for(const sh of P.shots){if(sh.has&&!(await getClip(sh.id))){sh.has=false;sh.thumb=null}}if(P.music&&P.music.src==="file"){const ob=await getClip("music");if(ob){const id="t"+Date.now().toString(36);await putClip("track:"+id,ob);await delClip("music");P.projTrack=id;P.music.projName=P.music.name||"השיר שלי";P.music.src="track:"+id}else P.music={src:"auto",offset:0,hits:true,name:""}}
