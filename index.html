@@ -1080,7 +1080,9 @@ Object.assign(GENRES,{
     look:{grade:"saturate(1.1) contrast(1.08) brightness(1.02)",tint:"rgba(255,170,70,.12)",vig:.5,grain:.04,flash:false,flicker:false,pal:{bg:"#1d140a",fill:"metal",glow:"rgba(240,165,64,.55)",accent:"#f0a540"}}}
 });
 const OLD_V1={action:["שוט רחב של המקום","הגיבור נכנס לפריים","קלוז אפ על הגיבור","ידיים בפעולה","ריצה","רגע האקשן","מבט אל המצלמה","שוט סיום"],horror:["הבית מבחוץ","לבד בחדר","מסדרון חשוך","עיניים מפוחדות","צל עובר","יד על הידית","צעקה","הדבר"]};
-Object.values(GENRES).forEach(g=>{if(!g.speed)g.seq.forEach(x=>{if(x.s)x.d=+(x.d*1.25+.5).toFixed(1)})});
+/* the longest a shot can be in the trailer, so it keeps its rhythm */
+const SHOT_MAX=3.5;
+Object.values(GENRES).forEach(g=>{if(!g.speed)g.seq.forEach(x=>{if(x.s)x.d=Math.min(SHOT_MAX,+(x.d*1.25+.5).toFixed(1))})});
 const SOON=[
   ["boys","סרט בנים","חבורה, בית על העץ וקיץ אחד שלא שוכחים."],
   ["girls","סרט בנות","חברות, סוד משותף ומסיבה שאסור לפספס."],
@@ -1170,8 +1172,8 @@ function migrate(old){if(old.v===2)return old;const np=newProject(old.genre);con
 function segs(all){let t=0,si=0;const cut=new Set(P.cut||[]),o=[];G().seq.forEach((it,qi)=>{const off=cut.has(qi),s={...it,t0:t,qi,off};if(it.s){s.shot=P.shots[si];s.si=si;si++;if(s.shot)s.d=Math.min(maxD(s.shot),Math.max(TRIM_MIN,s.shot.len||it.d))}if(!off)t+=s.d;if(all||!off)o.push(s)});return o}
 /* the shots still in the trailer (a removed shot keeps its clip, in case it comes back) */
 function liveShots(p){const cut=new Set(p.cut||[]);let si=0;const o=[];GENRES[p.genre].seq.forEach((it,qi)=>{if(it.s){if(!cut.has(qi))o.push(p.shots[si]);si++}});return o}
-const TRIM_MIN=.4,SHOT_MAX=5;
-const maxD=sh=>Math.max(TRIM_MIN,Math.min(SHOT_MAX,sh.has&&sh.dur||SHOT_MAX)/(G().speed||1));
+const TRIM_MIN=.4;
+const maxD=sh=>Math.max(TRIM_MIN,Math.min(SHOT_MAX,Math.min(5,sh.has&&sh.dur||5)/(G().speed||1)));
 const CUT_KEEP=["title","credits"];
 function cutItem(qi,on){P.cut=(P.cut||[]).filter(x=>x!==qi);if(on){const it=G().seq[qi];if(it.s&&liveShots(P).length<=1){alertBox("צריך להשאיר לפחות שוט אחד.");return}P.cut.push(qi)}saveP();renderShots()}
 const rateOf=s=>G().speed||1,srcLen=s=>s.d*rateOf(s);
@@ -2336,7 +2338,7 @@ $("#saveBtnTop").onclick=saveAndExit;
 const VERSION="6.3";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["6.3","היום",["כפתור חדש בתפריט: עדכון האפליקציה. לוחצים, והגרסה החדשה יורדת לבד","השוטים בטריילר ארוכים יותר","בחירת הקטע: גוררים את הקצוות כדי לקצר או להאריך שוט, עד 5 שניות","סרט אילם: הילוך מהיר פי 2"]],
+  ["6.3","היום",["כפתור חדש בתפריט: עדכון האפליקציה. לוחצים, והגרסה החדשה יורדת לבד","השוטים בטריילר ארוכים יותר","בחירת הקטע: גוררים את הקצוות כדי לקצר או להאריך שוט, עד 3.5 שניות","סרט אילם: הילוך מהיר פי 2"]],
   ["6.2","",["עבודה בלי אינטרנט: גם המוזיקה והפונטים נשמרים במכשיר. בתחתית התפריט כתוב אם המכשיר מוכן","האפליקציה נפתחת גם כשיש Wi-Fi בלי אינטרנט"]],
   ["6.1","",["ז׳אנר חדש: סדנאות ופעילות קולנוע. טריילר על הסדנה עצמה: התסריט, הסט, הטייקים השרופים וההקרנה","בסדנאות ופעילות קולנוע אפשר להסיר שוט או כתובית, ולהחזיר אותם","בחירת הקטע: גוררים את הקצוות של המסגרת כדי לקצר שוט מההתחלה או מהסוף"]],
   ["6.0","",["ז׳אנר חדש: סרט אילם. שחור לבן, 16 פריימים בשנייה, תנועה מהירה, סריטות, לכלוכים וכתוביות של פעם","ז׳אנר חדש: אודישנים (פיילוט), עם קריינות"]],
