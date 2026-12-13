@@ -1,6 +1,6 @@
 /* Trailer Lab service worker: the app opens with no internet, or with Wi-Fi that leads nowhere.
    Page: network first, but after 3 seconds the saved copy opens. Music, fonts and icons: saved copy first. */
-const CACHE = "trailerlab-v6.2", KEEP = [CACHE, "trailerlab-fonts", "trailerlab-music"];
+const CACHE = "trailerlab-v6.3", KEEP = [CACHE, "trailerlab-fonts", "trailerlab-music"];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./music/library.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com$/;
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" }))))); });
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET") return;
   if (FONT.test(u.origin)) { e.respondWith(find(r).then(m => m || fetch(r))); return; }
-  if (u.origin !== location.origin) return;
+  if (u.origin !== location.origin || u.searchParams.has("check")) return; /* ?check: the menu asks the site itself which version is live */
   if (/\.(mp3|png|jpg)$/.test(u.pathname)) {
     e.respondWith(find(r).then(m => m || fetch(r).then(res => { if (good(res)) e.waitUntil(save(u.pathname.endsWith(".mp3") ? "trailerlab-music" : CACHE, r, res)); return res; })));
     return;

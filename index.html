@@ -709,6 +709,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
     <hr>
     <button data-go="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span>שיתוף האפליקציה<small>שלח קישור לחברים</small></span></button>
     <button data-go="install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span>הוספה למסך הבית<small>אייקון כמו אפליקציה</small></span></button>
+    <button data-go="update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>עדכון האפליקציה<small>לוחצים, והיא מתעדכנת לבד</small></span></button>
     <button data-go="updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>מה חדש<small>עדכוני גרסה</small></span></button>
     <button data-go="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>אודות</span></button>
   </nav>
@@ -2326,10 +2327,11 @@ $("#saveBtnTop").onclick=saveAndExit;
 
 
 /* ============ SPLASH, MENU, ABOUT ============ */
-const VERSION="6.2";
+const VERSION="6.3";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
-  ["6.2","היום",["עבודה בלי אינטרנט: גם המוזיקה והפונטים נשמרים במכשיר. בתחתית התפריט כתוב אם המכשיר מוכן","האפליקציה נפתחת גם כשיש Wi-Fi בלי אינטרנט"]],
+  ["6.3","היום",["כפתור חדש בתפריט: עדכון האפליקציה. לוחצים, והגרסה החדשה יורדת לבד"]],
+  ["6.2","",["עבודה בלי אינטרנט: גם המוזיקה והפונטים נשמרים במכשיר. בתחתית התפריט כתוב אם המכשיר מוכן","האפליקציה נפתחת גם כשיש Wi-Fi בלי אינטרנט"]],
   ["6.1","",["ז׳אנר חדש: סדנאות ופעילות קולנוע. טריילר על הסדנה עצמה: התסריט, הסט, הטייקים השרופים וההקרנה","בסדנאות ופעילות קולנוע אפשר להסיר שוט או כתובית, ולהחזיר אותם","בחירת הקטע: גוררים את הקצוות של המסגרת כדי לקצר שוט מההתחלה או מהסוף"]],
   ["6.0","",["ז׳אנר חדש: סרט אילם. שחור לבן, 16 פריימים בשנייה, תנועה מהירה, סריטות, לכלוכים וכתוביות של פעם","ז׳אנר חדש: אודישנים (פיילוט), עם קריינות"]],
   ["5.9","",["סדר חדש בתפריט: \"טריילר חדש\" מיד אחרי הבית, ו\"שמירה ויציאה\" אחרי הטריילר","קליפ כיף נפתח, אחרי קליפ חגים: 13 שוטים, ריקודים וקונפטי"]],
@@ -2400,6 +2402,22 @@ async function offlineReady(){if(offBusy||!("caches" in window))return;offBusy=t
     L.classList.toggle("ok",fonts&&(all||!app));
   }catch(e){L.textContent="ההכנה לעבודה בלי אינטרנט לא הושלמה. התחברו לאינטרנט ופתחו שוב."}
   offBusy=false}
+/* the menu arrow: is there a newer version? save, fetch it to the device, and only then reload */
+let updBusy=false;
+async function checkUpdate(){if(updBusy)return;
+  if(!navigator.onLine){toast("אין חיבור לאינטרנט. נסו שוב כשיש וויי-פיי.");return}
+  updBusy=true;toast("בודקים עדכון…",15000);
+  try{
+    const t=await Promise.race([fetch("index.html?check="+Date.now(),{cache:"no-store"}).then(r=>r.text()),new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),15000))]);
+    const m=t.match(/const VERSION="([^"]+)"/);if(!m)throw new Error("noversion");
+    if(m[1]===VERSION)toast("יש לכם את הגרסה הכי חדשה ("+VERSION+") ✓");
+    else{toast("נמצאה גרסה "+m[1]+". מעדכנים… הצילומים נשמרים.",30000);
+      Player.stop();await autoSave();
+      const sw=navigator.serviceWorker,g=sw&&await sw.getRegistration();
+      if(g){const turn=new Promise(r=>sw.addEventListener("controllerchange",r,{once:true}));await g.update().catch(()=>{});await Promise.race([turn,new Promise(r=>setTimeout(r,20000))])}
+      location.reload()}
+  }catch(e){toast("לא הצלחתי לבדוק. נסו שוב בעוד רגע.")}
+  updBusy=false}
 let installEvt=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e});
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 function copyLink(btn){const done=()=>{btn.textContent="הקישור הועתק"};try{navigator.clipboard.writeText(APP_URL).then(done,()=>{})}catch(e){}}
@@ -2413,6 +2431,7 @@ $("#drawer nav").addEventListener("click",async e=>{const b=e.target.closest("bu
   if(go==="install"){if(standalone()){info("הוספה למסך הבית","<p>האפליקציה כבר מותקנת ונפתחת מהאייקון שלה.</p>");return}
     if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(err){}installEvt=null;return}
     info("הוספה למסך הבית",`<p>ככה מוסיפים את האייקון של Trailer Lab למסך הבית:</p><ul><li>פתח את <b>${APP_URL.replace("https://","")}</b> ב-Chrome.</li><li>לחץ על <b>⋮</b> בפינה העליונה.</li><li>בחר <b>הוספה למסך הבית</b> או <b>התקנת אפליקציה</b>.</li><li>אשר. האייקון יופיע ליד שאר האפליקציות.</li></ul><p>באייפד: בספארי לוחצים על כפתור השיתוף ואז <b>הוספה למסך הבית</b>.</p>`);return}
+  if(go==="update"){checkUpdate();return}
   if(go==="updates"){info("מה חדש",UPDATES.map(([v,d,l])=>`<div class="ver"><b>גרסה ${v}<span>${d}</span></b><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join(""));return}
   if(go==="about"){info("אודות",`<div style="font-family:var(--brand);font-size:40px;letter-spacing:.06em;direction:ltr;text-align:center;line-height:1">TRAILER<b style="font-weight:400;color:var(--accent)">LAB</b></div>
     <p><b>צלמו. ערכו. תהיו הבמאים.</b></p>
