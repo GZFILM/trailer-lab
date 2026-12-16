@@ -137,7 +137,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .st.no{background:rgba(255,69,58,.12);color:#ff9d96}
 .it.card{grid-template-columns:auto 1fr auto;align-items:center;background:transparent;border-style:dashed;padding:8px 10px;cursor:pointer}
 .it.card .cth{width:132px;aspect-ratio:16/9;max-width:100%;border-radius:6px;background:#000;border:1px solid #3a2e1a;display:grid;place-items:center;padding:6px;text-align:center;font-size:13px;color:#e9dcc6;overflow:hidden;line-height:1.1}
-.it.card .edit{color:var(--accent);font-size:12.5px;font-weight:500;white-space:nowrap}
+.it.card .edit{display:inline-flex;align-items:center;gap:6px;margin-top:7px;background:var(--accent);color:#14100a;font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}.it.card .edit svg{width:15px;height:15px}
 @media(max-width:420px){.it .th,.it.card .cth{width:104px}}
 
 /* titles */
@@ -1949,7 +1949,7 @@ function renderShots(){
     if(s.off){li.className="it cutoff";li.innerHTML=`<span>הוסר: <b>${esc(s.c?FIELD_LABEL[s.c]+" · "+cardText(s.c):s.label)}</b></span><button class="btn sm">החזרה</button>`;li.querySelector("button").onclick=()=>cutItem(s.qi,false);ul.appendChild(li);return}
     if(s.c){const txt=s.c==="credits"?`${P.titles.release} + קרדיטים`:cardText(s.c);li.className="it card";li.tabIndex=0;
       const ff=s.c==="logo"&&/^trailer lab$/i.test(txt.trim())?'font-family:"Bebas Neue",sans-serif;letter-spacing:.06em;font-size:16px':`font-family:${f.fam};font-weight:${f.w}`;
-      li.innerHTML=`<div class="cth" style='${ff}'>${esc(txt)}</div><div class="dim" style="font-size:12.5px">${FIELD_LABEL[s.c]} <span class="mono" style="direction:ltr;display:inline-block">· ${sec(s.d)}</span></div><span class="edit">עריכה</span>`;
+      li.innerHTML=`<div class="cth" style='${ff}'>${esc(txt)}</div><div><div class="dim" style="font-size:12.5px">${FIELD_LABEL[s.c]} <span class="mono" style="direction:ltr;display:inline-block">· ${sec(s.d)}</span></div><span class="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${s.c==="credits"?"עריכת קרדיטים":"עריכת כותרת"}</span></div>`;
       li.onclick=()=>{cardKey=s.c;setTab("titles")};li.onkeydown=e=>{if(e.key==="Enter")li.onclick()}
       if(ed&&!CUT_KEEP.includes(s.c)){const x=document.createElement("button");x.className="cutx";x.textContent="הסרה";x.setAttribute("aria-label","הסרת הכתובית מהטריילר");x.onclick=e=>{e.stopPropagation();cutItem(s.qi,true)};li.classList.add("cutable");li.appendChild(x)}}
     else{const sh=s.shot;li.className="it";
@@ -2336,7 +2336,7 @@ $("#saveBtnTop").onclick=saveAndExit;
 
 
 /* ============ SPLASH, MENU, ABOUT ============ */
-const VERSION="6.4";
+const VERSION="6.5";
 const APP_URL="https://gzfilm.github.io/trailer-lab/";
 const UPDATES=[
   ["6.3","היום",["כפתור חדש בתפריט: עדכון האפליקציה. לוחצים, והגרסה החדשה יורדת לבד","השוטים בטריילר ארוכים יותר","בחירת הקטע: גוררים את הקצוות כדי לקצר או להאריך שוט, עד 3.5 שניות","סרט אילם: הילוך מהיר פי 2"]],
