@@ -2192,7 +2192,7 @@ $("#posterShare").onclick=()=>posterOut("share");
 
 /* ============ CAMERA ============ */
 const Cam={si:0,stream:null,facing:"environment",rec:null,
-  async open(si){Player.stop();exitFs();this.si=si;const s=shotSeg(si);$("#camEyebrow").textContent=`SHOT ${String(si+1).padStart(2,"0")} / ${String(P.shots.length).padStart(2,"0")} · ${s.tag}`;$("#camTitle").innerHTML=`<span class="sz">${esc(s.type)}</span><span class="st">בסיפור: ${esc(s.label)}</span>`;$("#camHint").innerHTML=`<b>${esc(s.type)}:</b> ${esc(s.hint)}`;$("#camGuide").innerHTML=shotArt(s.art||s.tag,"guide");guideOn=true;guideUI();
+  async open(si){Player.stop();exitFs();this.si=si;const s=shotSeg(si);$("#camEyebrow").textContent=`SHOT ${String(si+1).padStart(2,"0")} / ${String(P.shots.length).padStart(2,"0")} · ${s.tag}`;$("#camTitle").innerHTML=`<span class="sz">${esc(s.type)}</span>`;$("#camHint").innerHTML=`<b>דוגמה:</b> ${esc(s.hint)}`;$("#camGuide").innerHTML=shotArt(s.art||s.tag,"guide");guideOn=true;guideUI();
     $("#cam").hidden=false;$("#camErr").hidden=true;this.state("STBY");$("#camTc").textContent="00:00:00";$("#shutter").style.setProperty("--p",0);await this.start()},
   async start(){this.stopStream();
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return this.fail("הדפדפן לא מאפשר גישה למצלמה.");
